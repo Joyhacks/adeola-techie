@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Mail, Linkedin, Github, Twitter } from "lucide-react";
 
 export const ContactSection = () => {
   const [formData, setFormData] = useState({
@@ -16,82 +17,116 @@ export const ContactSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
+    // Simulate form submission
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    toast.success("Message sent successfully");
+    toast.success("Message sent successfully!", {
+      description: "I'll get back to you as soon as possible.",
+    });
+    
     setFormData({ name: "", email: "", message: "" });
     setIsSubmitting(false);
   };
 
   return (
-    <section id="contact" className="py-32 px-4 border-t border-border">
-      <div className="max-w-5xl mx-auto">
-        <h2 className="text-5xl md:text-6xl font-semibold mb-20 tracking-tight">
-          Get in touch
-        </h2>
+    <section id="contact" className="py-24 px-4 bg-muted/30">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-16 text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">Let's Work Together</h2>
+          <p className="text-xl text-muted-foreground">
+            Have a project in mind? I'd love to hear about it.
+          </p>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-16">
+        <div className="grid md:grid-cols-2 gap-12">
           <div>
-            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-              Available for select freelance projects. Let's discuss how we can work together.
-            </p>
-            
-            <div className="space-y-4 text-muted-foreground">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <a href="mailto:hello@iloriadeolajoy.com" className="hover:text-foreground transition-colors">
-                  hello@iloriadeolajoy.com
-                </a>
+                <Input
+                  placeholder="Your Name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                  className="bg-background"
+                />
               </div>
+              
               <div>
-                <a href="#" className="hover:text-foreground transition-colors">LinkedIn</a>
+                <Input
+                  type="email"
+                  placeholder="Your Email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  required
+                  className="bg-background"
+                />
               </div>
+              
               <div>
-                <a href="#" className="hover:text-foreground transition-colors">GitHub</a>
+                <Textarea
+                  placeholder="Tell me about your project"
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  required
+                  rows={6}
+                  className="bg-background resize-none"
+                />
               </div>
-            </div>
+              
+              <Button
+                type="submit"
+                className="w-full bg-primary hover:bg-primary/90"
+                size="lg"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Sending..." : "Send Message"}
+              </Button>
+            </form>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-8">
             <div>
-              <Input
-                placeholder="Name"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                className="h-12 bg-card border-border"
-              />
+              <h3 className="text-2xl font-bold mb-4">Connect With Me</h3>
+              <p className="text-muted-foreground mb-6">
+                Feel free to reach out through any of these platforms. I'm always open to discussing 
+                new projects, creative ideas, or opportunities.
+              </p>
             </div>
-            
-            <div>
-              <Input
-                type="email"
-                placeholder="Email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-                className="h-12 bg-card border-border"
-              />
+
+            <div className="space-y-4">
+              <a
+                href="mailto:hello@iloriadeolaJoy.com"
+                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Mail className="w-5 h-5 text-primary" />
+                hello@iloriadeolajoy.com
+              </a>
+              
+              <a
+                href="#"
+                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Linkedin className="w-5 h-5 text-primary" />
+                LinkedIn
+              </a>
+              
+              <a
+                href="#"
+                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Github className="w-5 h-5 text-primary" />
+                GitHub
+              </a>
+              
+              <a
+                href="#"
+                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Twitter className="w-5 h-5 text-primary" />
+                Twitter
+              </a>
             </div>
-            
-            <div>
-              <Textarea
-                placeholder="Message"
-                value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                required
-                rows={6}
-                className="bg-card border-border resize-none"
-              />
-            </div>
-            
-            <Button
-              type="submit"
-              className="h-12 px-6 bg-foreground text-background hover:bg-foreground/90"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Sending..." : "Send message"}
-            </Button>
-          </form>
+          </div>
         </div>
       </div>
     </section>
