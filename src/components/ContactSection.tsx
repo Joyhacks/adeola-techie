@@ -95,11 +95,11 @@ export const ContactSection = () => {
 
             <div className="space-y-4">
               <a
-                href="mailto:hello@iloriadeolaJoy.com"
+                href="mailto:adeolajoyilori@gmail.com"
                 className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Mail className="w-5 h-5 text-primary" />
-                hello@iloriadeolajoy.com
+                adeolajoyilori@gmail.com
               </a>
               
               <a
