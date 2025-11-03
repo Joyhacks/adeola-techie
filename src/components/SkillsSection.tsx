@@ -29,11 +29,16 @@ const skills = [
 
 export const SkillsSection = () => {
   return (
-    <section id="skills" className="py-24 px-4 bg-muted/30">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">What I Do</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl">
+    <section id="skills" className="py-24 px-4 bg-muted/20 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-primary/5 rounded-full blur-3xl" />
+      
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="mb-16 text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text">
+            What I Do
+          </h2>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Comprehensive expertise across the full development lifecycle.
           </p>
         </div>
@@ -42,26 +47,34 @@ export const SkillsSection = () => {
           {skills.map((skill, index) => (
             <div
               key={index}
-              className="group bg-card/50 backdrop-blur-sm border border-border rounded-lg p-8 hover:border-primary/50 transition-all duration-300"
+              className="group relative bg-card/30 backdrop-blur-sm border border-border rounded-2xl p-8 hover:border-primary/50 transition-all duration-500 card-hover overflow-hidden"
+              style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <skill.icon className="w-12 h-12 text-primary mb-6" />
+              {/* Glow effect on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-accent/0 opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
               
-              <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                {skill.title}
-              </h3>
-              
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                {skill.description}
-              </p>
+              <div className="relative z-10">
+                <div className="w-16 h-16 rounded-xl bg-gradient-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                  <skill.icon className="w-8 h-8 text-primary-foreground" />
+                </div>
+                
+                <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
+                  {skill.title}
+                </h3>
+                
+                <p className="text-muted-foreground mb-6 leading-relaxed text-base">
+                  {skill.description}
+                </p>
 
-              <ul className="space-y-2">
-                {skill.items.map((item, i) => (
-                  <li key={i} className="flex items-center text-sm">
-                    <span className="w-1.5 h-1.5 bg-primary rounded-full mr-3" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+                <ul className="space-y-3">
+                  {skill.items.map((item, i) => (
+                    <li key={i} className="flex items-center text-sm text-foreground/90">
+                      <span className="w-1.5 h-1.5 bg-gradient-primary rounded-full mr-3" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))}
         </div>
