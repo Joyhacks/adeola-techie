@@ -8,58 +8,35 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 240 50% 5%;
-    --foreground: 0 0% 95%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
 
-    --card: 240 40% 10%;
-    --card-foreground: 0 0% 95%;
+    --card: 222 47% 14%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 240 40% 10%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 222 47% 14%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 280 80% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
 
-    --secondary: 190 80% 60%;
-    --secondary-foreground: 240 50% 5%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 240 30% 15%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 217 11% 65%;
 
-    --accent: 330 80% 65%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 217 91% 60%;
+    --accent-foreground: 222 47% 11%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 240 30% 20%;
-    --input: 240 30% 20%;
-    --ring: 280 80% 60%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 217 91% 60%;
 
-    --radius: 1rem;
-
-    /* Custom cosmic colors */
-    --cosmic-purple: 280 80% 60%;
-    --cosmic-cyan: 190 80% 60%;
-    --cosmic-pink: 330 80% 65%;
-    --cosmic-glow: 280 100% 80%;
-    
-    /* Gradients */
-    --gradient-cosmic: linear-gradient(135deg, hsl(280 80% 60%) 0%, hsl(190 80% 60%) 50%, hsl(330 80% 65%) 100%);
-    --gradient-cosmic-radial: radial-gradient(circle at 50% 50%, hsl(280 80% 60% / 0.3) 0%, transparent 70%);
-    
-    /* Glassmorphism */
-    --glass-bg: hsl(240 40% 10% / 0.3);
-    --glass-border: hsl(0 0% 100% / 0.1);
-    
-    /* Shadows and glows */
-    --glow-purple: 0 0 20px hsl(280 80% 60% / 0.5), 0 0 40px hsl(280 80% 60% / 0.3);
-    --glow-cyan: 0 0 20px hsl(190 80% 60% / 0.5), 0 0 40px hsl(190 80% 60% / 0.3);
-    --glow-pink: 0 0 20px hsl(330 80% 65% / 0.5), 0 0 40px hsl(330 80% 65% / 0.3);
-    
-    /* Animation timings */
-    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -86,65 +63,12 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground antialiased;
     font-family: 'Inter', sans-serif;
   }
   
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
-  }
-}
-
-@layer utilities {
-  .glass-panel {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  }
-  
-  .glow-purple {
-    box-shadow: var(--glow-purple);
-  }
-  
-  .glow-cyan {
-    box-shadow: var(--glow-cyan);
-  }
-  
-  .glow-pink {
-    box-shadow: var(--glow-pink);
-  }
-  
-  .text-gradient {
-    background: var(--gradient-cosmic);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  
-  .animate-glow-pulse {
-    animation: glow-pulse 3s ease-in-out infinite;
-  }
-  
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-20px);
-    }
-  }
-  
-  @keyframes glow-pulse {
-    0%, 100% {
-      filter: brightness(1) drop-shadow(0 0 10px currentColor);
-    }
-    50% {
-      filter: brightness(1.3) drop-shadow(0 0 20px currentColor);
-    }
+    font-weight: 600;
   }
 }
