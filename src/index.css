@@ -71,4 +71,27 @@ All colors MUST be HSL.
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 600;
   }
+
+  .tech-vibes {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 60% at 20% 10%, hsla(217, 91%, 60%, 0.12) 0%, transparent 60%),
+      radial-gradient(50% 50% at 80% 20%, hsla(217, 91%, 60%, 0.10) 0%, transparent 60%),
+      radial-gradient(40% 40% at 80% 80%, hsla(217, 91%, 60%, 0.08) 0%, transparent 60%);
+  }
+
+  .tech-vibes::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, hsl(217 33% 17% / 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(217 33% 17% / 0.35) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mix-blend-mode: overlay;
+    opacity: 0.25;
+  }
 }
