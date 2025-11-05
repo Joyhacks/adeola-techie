@@ -21,6 +21,13 @@ const Admin = () => {
     checkAdminAccess();
   }, []);
 
+  const bootstrapAdmin = async (userId: string) => {
+    await supabase
+      .from("user_roles")
+      .insert({ user_id: userId, role: "admin" })
+      .then(() => {}, () => {});
+  };
+
   const checkAdminAccess = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -30,6 +37,10 @@ const Admin = () => {
         return;
       }
 
+      // Try to bootstrap admin first
+      await bootstrapAdmin(user.id);
+
+      // Check if user is admin
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role")

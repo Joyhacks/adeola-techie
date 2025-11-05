@@ -14,6 +14,14 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
 
+  const bootstrapAdmin = async (userId: string) => {
+    // Try to insert admin role; RLS only allows if no admin exists yet
+    await supabase
+      .from("user_roles")
+      .insert({ user_id: userId, role: "admin" })
+      .then(() => {}, () => {});
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -30,13 +38,8 @@ const Auth = () => {
       if (error) throw error;
 
       if (data.user) {
-        // Assign admin role to the new user
-        const { error: roleError } = await supabase
-          .from("user_roles")
-          .insert({ user_id: data.user.id, role: "admin" });
-
-        if (roleError) throw roleError;
-
+        await bootstrapAdmin(data.user.id);
+        
         toast({
           title: "Account created!",
           description: "Admin account created successfully.",
@@ -67,7 +70,10 @@ const Auth = () => {
       if (error) throw error;
 
       if (data.user) {
-        // Check if user is admin
+        // Try to bootstrap admin role
+        await bootstrapAdmin(data.user.id);
+
+        // Re-check if user is admin
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
@@ -89,6 +95,77 @@ const Auth = () => {
             variant: "destructive",
           });
         }
+      }
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDefaultAdmin = async () => {
+    setIsLoading(true);
+    const defaultEmail = "admin@codebyadeola.com";
+    const defaultPassword = "Admin123!";
+
+    try {
+      // Try signing up first
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email: defaultEmail,
+        password: defaultPassword,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`
+        }
+      });
+
+      // If user already exists, sign in instead
+      if (signUpError?.message?.includes("already registered")) {
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email: defaultEmail,
+          password: defaultPassword,
+        });
+
+        if (signInError) throw signInError;
+
+        if (signInData.user) {
+          await bootstrapAdmin(signInData.user.id);
+
+          const { data: roles } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", signInData.user.id)
+            .eq("role", "admin")
+            .maybeSingle();
+
+          if (roles) {
+            toast({
+              title: "Welcome!",
+              description: "Logged in as admin.",
+            });
+            navigate("/admin");
+          } else {
+            await supabase.auth.signOut();
+            toast({
+              title: "Access Denied",
+              description: "Admin access required.",
+              variant: "destructive",
+            });
+          }
+        }
+      } else if (signUpError) {
+        throw signUpError;
+      } else if (signUpData.user) {
+        await bootstrapAdmin(signUpData.user.id);
+        
+        toast({
+          title: "Admin account created!",
+          description: "Logged in successfully.",
+        });
+        navigate("/admin");
       }
     } catch (error: any) {
       toast({
@@ -161,13 +238,27 @@ const Auth = () => {
         </div>
 
         {!isSignUp && (
-          <div className="mt-6 p-4 bg-muted rounded-lg">
-            <p className="text-xs text-muted-foreground font-mono">
-              Default credentials:<br />
-              Email: admin@codebyadeola.com<br />
-              Password: Admin123!
-            </p>
-          </div>
+          <>
+            <div className="mt-4">
+              <Button
+                type="button"
+                onClick={handleDefaultAdmin}
+                variant="outline"
+                className="w-full"
+                disabled={isLoading}
+              >
+                {isLoading ? "Loading..." : "Use Default Admin"}
+              </Button>
+            </div>
+            
+            <div className="mt-4 p-4 bg-muted rounded-lg">
+              <p className="text-xs text-muted-foreground font-mono">
+                Default credentials:<br />
+                Email: admin@codebyadeola.com<br />
+                Password: Admin123!
+              </p>
+            </div>
+          </>
         )}
       </Card>
     </div>
