@@ -5,19 +5,22 @@ import { TechStackSection } from "@/components/TechStackSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
+import { PageTransition } from "@/components/PageTransition";
 
 const Index = () => {
   return (
-    <div className="min-h-screen relative">
-      <div className="tech-vibes" aria-hidden="true" />
-      <Navigation />
-      <HeroSection />
-      <WorkSection />
-      <TechStackSection />
-      <TestimonialsSection />
-      <ContactSection />
-      <FooterSection />
-    </div>
+    <PageTransition>
+      <div className="min-h-screen relative">
+        <div className="tech-vibes" aria-hidden="true" />
+        <Navigation />
+        <HeroSection />
+        <WorkSection />
+        <TechStackSection />
+        <TestimonialsSection />
+        <ContactSection />
+        <FooterSection />
+      </div>
+    </PageTransition>
   );
 };
 
