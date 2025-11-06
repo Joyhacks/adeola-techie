@@ -17,11 +17,15 @@ export const ContactSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    // Format message for WhatsApp
+    const whatsappMessage = `Hi, I'm ${formData.name}%0A%0AEmail: ${formData.email}%0A%0AMessage: ${formData.message}`;
+    const whatsappUrl = `https://wa.me/2349072324852?text=${whatsappMessage}`;
     
-    toast.success("Message sent successfully!", {
-      description: "I'll get back to you as soon as possible.",
+    // Open WhatsApp in new tab
+    window.open(whatsappUrl, '_blank');
+    
+    toast.success("Opening WhatsApp...", {
+      description: "Your message is ready to send!",
     });
     
     setFormData({ name: "", email: "", message: "" });
