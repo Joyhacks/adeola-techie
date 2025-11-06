@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Menu, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,31 +36,44 @@ export const Navigation = () => {
             Ilori Adeola Joy
           </Link>
 
-          <div className="hidden md:flex items-center gap-8">
-            <button
-              onClick={() => {
-                navigate("/");
-                setTimeout(() => scrollToSection("work"), 100);
-              }}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-8">
+              <button
+                onClick={() => {
+                  navigate("/");
+                  setTimeout(() => scrollToSection("work"), 100);
+                }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Work
+              </button>
+              <Link
+                to="/about"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                About
+              </Link>
+              <button
+                onClick={() => {
+                  navigate("/");
+                  setTimeout(() => scrollToSection("contact"), 100);
+                }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Contact
+              </button>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="h-9 w-9"
             >
-              Work
-            </button>
-            <Link
-              to="/about"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              About
-            </Link>
-            <button
-              onClick={() => {
-                navigate("/");
-                setTimeout(() => scrollToSection("contact"), 100);
-              }}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Contact
-            </button>
+              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <span className="sr-only">Toggle theme</span>
+            </Button>
           </div>
 
           {/* Mobile menu */}
