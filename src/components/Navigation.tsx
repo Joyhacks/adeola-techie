@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,6 +60,46 @@ export const Navigation = () => {
               Contact
             </button>
           </div>
+
+          {/* Mobile menu */}
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <nav className="flex flex-col gap-6 mt-8">
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    navigate("/");
+                    setTimeout(() => scrollToSection("work"), 100);
+                  }}
+                  className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
+                >
+                  Work
+                </button>
+                <Link
+                  to="/about"
+                  onClick={() => setIsOpen(false)}
+                  className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  About
+                </Link>
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    navigate("/");
+                    setTimeout(() => scrollToSection("contact"), 100);
+                  }}
+                  className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
+                >
+                  Contact
+                </button>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>
