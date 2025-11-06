@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,36 +27,35 @@ export const Navigation = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="text-xl font-bold">
+          <Link to="/" className="text-xl font-bold hover:text-primary transition-colors">
             Ilori Adeola Joy
-          </div>
+          </Link>
 
           <div className="hidden md:flex items-center gap-8">
             <button
-              onClick={() => scrollToSection("work")}
+              onClick={() => {
+                navigate("/");
+                setTimeout(() => scrollToSection("work"), 100);
+              }}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               Work
             </button>
-            <button
-              onClick={() => scrollToSection("skills")}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Skills
-            </button>
-            <button
-              onClick={() => scrollToSection("about")}
+            <Link
+              to="/about"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               About
-            </button>
-            <Button
-              onClick={() => scrollToSection("contact")}
-              size="sm"
-              className="bg-primary hover:bg-primary/90"
+            </Link>
+            <button
+              onClick={() => {
+                navigate("/");
+                setTimeout(() => scrollToSection("contact"), 100);
+              }}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               Contact
-            </Button>
+            </button>
           </div>
         </div>
       </div>
