@@ -4,6 +4,7 @@ import { SkillsSection } from "@/components/SkillsSection";
 import { WorkflowSection } from "@/components/WorkflowSection";
 import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 const About = () => {
   return (
@@ -11,9 +12,15 @@ const About = () => {
       <div className="min-h-screen relative">
         <div className="tech-vibes" aria-hidden="true" />
         <Navigation />
-        <AboutSection />
-        <SkillsSection />
-        <WorkflowSection />
+        <ScrollReveal>
+          <AboutSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <SkillsSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <WorkflowSection />
+        </ScrollReveal>
         <FooterSection />
       </div>
     </PageTransition>

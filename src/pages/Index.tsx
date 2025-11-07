@@ -6,6 +6,7 @@ import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 const Index = () => {
   return (
@@ -14,10 +15,18 @@ const Index = () => {
         <div className="tech-vibes" aria-hidden="true" />
         <Navigation />
         <HeroSection />
-        <WorkSection />
-        <TechStackSection />
-        <TestimonialsSection />
-        <ContactSection />
+        <ScrollReveal>
+          <WorkSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <TechStackSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <TestimonialsSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <ContactSection />
+        </ScrollReveal>
         <FooterSection />
       </div>
     </PageTransition>
