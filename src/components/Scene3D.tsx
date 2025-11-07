@@ -1,6 +1,58 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useRef, useMemo, useState, useEffect } from "react";
 import * as THREE from "three";
+import { Text } from "@react-three/drei";
+
+// Code symbol component
+const CodeSymbol = ({ 
+  position, 
+  symbol, 
+  mousePosition 
+}: { 
+  position: [number, number, number];
+  symbol: string;
+  mousePosition: { x: number; y: number };
+}) => {
+  const textRef = useRef<any>(null);
+  const [hovered, setHovered] = useState(false);
+  const speed = useMemo(() => Math.random() * 0.3 + 0.2, []);
+
+  useFrame((state) => {
+    if (textRef.current) {
+      // Floating animation
+      const baseY = position[1] + Math.sin(state.clock.elapsedTime * speed) * 0.3;
+      textRef.current.position.y = baseY;
+      
+      // Rotation
+      textRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.3;
+      
+      // Mouse interaction
+      const targetX = position[0] + mousePosition.x * 0.2;
+      const targetZ = position[2] + mousePosition.y * 0.15;
+      
+      textRef.current.position.x += (targetX - textRef.current.position.x) * 0.03;
+      textRef.current.position.z += (targetZ - textRef.current.position.z) * 0.03;
+    }
+  });
+
+  return (
+    <Text
+      ref={textRef}
+      position={position}
+      fontSize={0.5}
+      color={hovered ? "#ec4899" : "#8b5cf6"}
+      anchorX="center"
+      anchorY="middle"
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+      outlineWidth={0.02}
+      outlineColor="#000000"
+    >
+      {symbol}
+      <meshBasicMaterial transparent opacity={hovered ? 0.9 : 0.6} />
+    </Text>
+  );
+};
 
 // Mouse tracker
 const MouseTracker = ({ onMouseMove }: { onMouseMove: (x: number, y: number) => void }) => {
@@ -145,7 +197,21 @@ const SceneContent = () => {
     { position: [0, 3, -4] as [number, number, number], geometry: geometries.torus, color: "#06b6d4" },
     { position: [-4, -2, -2] as [number, number, number], geometry: geometries.octahedron, color: "#8b5cf6" },
     { position: [4, 2, -5] as [number, number, number], geometry: geometries.box, color: "#06b6d4" },
+    { position: [2, 3.5, -3] as [number, number, number], geometry: geometries.octahedron, color: "#ec4899" },
+    { position: [-2, -3, -4] as [number, number, number], geometry: geometries.sphere, color: "#06b6d4" },
   ], [geometries]);
+
+  const codeSymbols = useMemo(() => [
+    { position: [-5, 1, -3] as [number, number, number], symbol: "</>" },
+    { position: [5, 2, -4] as [number, number, number], symbol: "{}" },
+    { position: [-3, -1.5, -2] as [number, number, number], symbol: "[ ]" },
+    { position: [3, 3.5, -5] as [number, number, number], symbol: "( )" },
+    { position: [0, -2.5, -3] as [number, number, number], symbol: "=>" },
+    { position: [-4.5, 3, -4] as [number, number, number], symbol: "fn" },
+    { position: [4.5, -1.5, -3] as [number, number, number], symbol: "<div>" },
+    { position: [1, 1, -2] as [number, number, number], symbol: "{ }" },
+    { position: [-1.5, 2.5, -5] as [number, number, number], symbol: "const" },
+  ], []);
 
   const handleMouseMove = (x: number, y: number) => {
     setMousePosition({ x, y });
@@ -157,11 +223,16 @@ const SceneContent = () => {
       <ambientLight intensity={0.5} />
       <pointLight position={[10, 10, 10]} intensity={0.8} />
       <pointLight position={[-10, -10, -10]} intensity={0.3} color="#8b5cf6" />
+      <pointLight position={[0, 0, 5]} intensity={0.4} color="#ec4899" />
       
       <ParticleField mousePosition={mousePosition} />
       
       {shapes.map((shape, index) => (
         <FloatingShape key={index} {...shape} mousePosition={mousePosition} />
+      ))}
+      
+      {codeSymbols.map((symbol, index) => (
+        <CodeSymbol key={`symbol-${index}`} {...symbol} mousePosition={mousePosition} />
       ))}
     </>
   );

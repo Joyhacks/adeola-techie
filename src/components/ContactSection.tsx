@@ -107,7 +107,9 @@ export const ContactSection = () => {
               </a>
               
               <a
-                href="#"
+                href="https://www.linkedin.com/in/ilori-adeola-joy"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Linkedin className="w-5 h-5 text-primary" />
@@ -115,7 +117,9 @@ export const ContactSection = () => {
               </a>
               
               <a
-                href="#"
+                href="https://github.com/iloriadeolajoye"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Github className="w-5 h-5 text-primary" />
@@ -123,7 +127,9 @@ export const ContactSection = () => {
               </a>
               
               <a
-                href="#"
+                href="https://twitter.com/adeolajoyilori"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Twitter className="w-5 h-5 text-primary" />
