@@ -1,5 +1,6 @@
 import { Figma, Code, Zap, Palette, Boxes, Sparkles } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { StaggerContainer, StaggerItem } from "@/components/StaggerContainer";
 
 const skills = [
   { icon: Figma, name: "Figma", percentage: 95 },
@@ -18,9 +19,9 @@ export const SkillsSection = () => {
           <h2 className="text-4xl md:text-5xl font-bold mb-4">Skills & Expertise</h2>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-x-16 gap-y-8">
+        <StaggerContainer className="grid md:grid-cols-2 gap-x-16 gap-y-8" staggerDelay={0.15}>
           {skills.map((skill, index) => (
-            <div key={index} className="space-y-3">
+            <StaggerItem key={index} className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -31,9 +32,9 @@ export const SkillsSection = () => {
                 <span className="text-sm text-muted-foreground">{skill.percentage}%</span>
               </div>
               <Progress value={skill.percentage} className="h-2" />
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       </div>
     </section>
   );
