@@ -7,11 +7,13 @@ import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ScrollProgress } from "@/components/ScrollProgress";
 
 const Index = () => {
   return (
     <PageTransition>
       <div className="min-h-screen relative">
+        <ScrollProgress />
         <div className="tech-vibes" aria-hidden="true" />
         <Navigation />
         <HeroSection />

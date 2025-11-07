@@ -5,11 +5,13 @@ import { WorkflowSection } from "@/components/WorkflowSection";
 import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ScrollProgress } from "@/components/ScrollProgress";
 
 const About = () => {
   return (
     <PageTransition>
       <div className="min-h-screen relative">
+        <ScrollProgress />
         <div className="tech-vibes" aria-hidden="true" />
         <Navigation />
         <ScrollReveal>
