@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 
 export const HeroSection = () => {
   const scrollToWork = () => {
@@ -51,6 +51,17 @@ export const HeroSection = () => {
               }}
             >
               Get in Touch
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="lg"
+              asChild
+            >
+              <a href="/Ilori_Adeola_Resume.pdf" download="Ilori_Adeola_Resume.pdf">
+                <Download className="mr-2 w-4 h-4" />
+                Download Resume
+              </a>
             </Button>
           </div>
         </div>
