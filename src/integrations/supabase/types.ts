@@ -14,10 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      project_analytics: {
+        Row: {
+          created_at: string
+          event_type: Database["public"]["Enums"]["analytics_event_type"]
+          id: string
+          project_id: string
+          session_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: Database["public"]["Enums"]["analytics_event_type"]
+          id?: string
+          project_id: string
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: Database["public"]["Enums"]["analytics_event_type"]
+          id?: string
+          project_id?: string
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_analytics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           category: string | null
           challenges: string | null
+          click_count: number
           client: string | null
           completion_date: string | null
           created_at: string | null
@@ -34,10 +70,12 @@ export type Database = {
           title: string
           updated_at: string | null
           url: string | null
+          view_count: number
         }
         Insert: {
           category?: string | null
           challenges?: string | null
+          click_count?: number
           client?: string | null
           completion_date?: string | null
           created_at?: string | null
@@ -54,10 +92,12 @@ export type Database = {
           title: string
           updated_at?: string | null
           url?: string | null
+          view_count?: number
         }
         Update: {
           category?: string | null
           challenges?: string | null
+          click_count?: number
           client?: string | null
           completion_date?: string | null
           created_at?: string | null
@@ -74,6 +114,7 @@ export type Database = {
           title?: string
           updated_at?: string | null
           url?: string | null
+          view_count?: number
         }
         Relationships: []
       }
@@ -112,6 +153,7 @@ export type Database = {
       }
     }
     Enums: {
+      analytics_event_type: "view" | "click"
       app_role: "admin" | "user"
     }
     CompositeTypes: {
@@ -240,6 +282,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      analytics_event_type: ["view", "click"],
       app_role: ["admin", "user"],
     },
   },

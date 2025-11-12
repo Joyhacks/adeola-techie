@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { ProjectForm } from "@/components/admin/ProjectForm";
 import { ProjectList } from "@/components/admin/ProjectList";
+import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { Settings as SettingsIcon } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -120,30 +122,43 @@ const Admin = () => {
           </div>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-semibold mb-4">
-              {editingProject ? "Edit Project" : "Add New Project"}
-            </h2>
-            <ProjectForm
-              project={editingProject}
-              onSuccess={() => {
-                loadProjects();
-                setEditingProject(null);
-              }}
-              onCancel={() => setEditingProject(null)}
-            />
-          </div>
+        <Tabs defaultValue="projects" className="w-full">
+          <TabsList className="grid w-full max-w-md grid-cols-2 mb-8">
+            <TabsTrigger value="projects">Projects</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
 
-          <div>
-            <h2 className="text-2xl font-semibold mb-4">Your Projects</h2>
-            <ProjectList
-              projects={projects}
-              onEdit={setEditingProject}
-              onDelete={loadProjects}
-            />
-          </div>
-        </div>
+          <TabsContent value="projects">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div>
+                <h2 className="text-2xl font-semibold mb-4">
+                  {editingProject ? "Edit Project" : "Add New Project"}
+                </h2>
+                <ProjectForm
+                  project={editingProject}
+                  onSuccess={() => {
+                    loadProjects();
+                    setEditingProject(null);
+                  }}
+                  onCancel={() => setEditingProject(null)}
+                />
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-semibold mb-4">Your Projects</h2>
+                <ProjectList
+                  projects={projects}
+                  onEdit={setEditingProject}
+                  onDelete={loadProjects}
+                />
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <AnalyticsDashboard />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

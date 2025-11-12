@@ -3,11 +3,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ExternalLink, Search, X, Calendar, Users } from "lucide-react";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { StaggerContainer, StaggerItem } from "@/components/StaggerContainer";
 import { ProjectModal } from "@/components/ProjectModal";
+import { trackProjectView, trackProjectClick } from "@/lib/analytics";
 
 type Project = Tables<"projects">;
 
@@ -19,9 +20,31 @@ export const WorkSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([]);
+  const [viewedProjects, setViewedProjects] = useState<Set<string>>(new Set());
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     loadProjects();
+
+    // Set up intersection observer for view tracking
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const projectId = entry.target.getAttribute("data-project-id");
+            if (projectId && !viewedProjects.has(projectId)) {
+              setViewedProjects((prev) => new Set(prev).add(projectId));
+              trackProjectView(projectId);
+            }
+          }
+        });
+      },
+      { threshold: 0.5 } // Track when 50% of the card is visible
+    );
+
+    return () => {
+      observerRef.current?.disconnect();
+    };
   }, []);
 
   const loadProjects = async () => {
@@ -99,9 +122,19 @@ export const WorkSection = () => {
     selectedTechnologies.length > 0;
 
   const handleProjectClick = (project: Project) => {
+    trackProjectClick(project.id);
     setSelectedProject(project);
     setIsModalOpen(true);
   };
+
+  // Track views when cards are rendered
+  useEffect(() => {
+    if (observerRef.current && filteredProjects.length > 0) {
+      // Observe all project cards
+      const cards = document.querySelectorAll("[data-project-card]");
+      cards.forEach((card) => observerRef.current?.observe(card));
+    }
+  }, [filteredProjects]);
 
   return (
     <section id="work" className="py-24 px-4">
@@ -207,6 +240,8 @@ export const WorkSection = () => {
             {filteredProjects.map((project) => (
               <StaggerItem key={project.id}>
                 <Card
+                  data-project-card
+                  data-project-id={project.id}
                   className="group hover:border-primary/50 transition-all duration-300 bg-card/50 backdrop-blur-sm overflow-hidden h-full cursor-pointer"
                   onClick={() => handleProjectClick(project)}
                 >
