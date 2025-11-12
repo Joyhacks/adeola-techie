@@ -16,36 +16,60 @@ export type Database = {
     Tables: {
       projects: {
         Row: {
+          category: string | null
+          challenges: string | null
+          client: string | null
+          completion_date: string | null
           created_at: string | null
           description: string | null
           display_order: number | null
+          duration: string | null
           featured: boolean | null
+          github_url: string | null
           id: string
+          results: string[] | null
           screenshot_url: string | null
+          team_size: number | null
           technologies: string[] | null
           title: string
           updated_at: string | null
           url: string | null
         }
         Insert: {
+          category?: string | null
+          challenges?: string | null
+          client?: string | null
+          completion_date?: string | null
           created_at?: string | null
           description?: string | null
           display_order?: number | null
+          duration?: string | null
           featured?: boolean | null
+          github_url?: string | null
           id?: string
+          results?: string[] | null
           screenshot_url?: string | null
+          team_size?: number | null
           technologies?: string[] | null
           title: string
           updated_at?: string | null
           url?: string | null
         }
         Update: {
+          category?: string | null
+          challenges?: string | null
+          client?: string | null
+          completion_date?: string | null
           created_at?: string | null
           description?: string | null
           display_order?: number | null
+          duration?: string | null
           featured?: boolean | null
+          github_url?: string | null
           id?: string
+          results?: string[] | null
           screenshot_url?: string | null
+          team_size?: number | null
           technologies?: string[] | null
           title?: string
           updated_at?: string | null

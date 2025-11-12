@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { X } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -25,8 +27,17 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
     technologies: "",
     featured: false,
     display_order: 0,
+    category: "",
+    completion_date: "",
+    duration: "",
+    team_size: undefined as number | undefined,
+    client: "",
+    challenges: "",
+    results: [] as string[],
+    github_url: "",
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [resultInput, setResultInput] = useState("");
 
   useEffect(() => {
     if (project) {
@@ -37,6 +48,14 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         technologies: project.technologies?.join(", ") || "",
         featured: project.featured || false,
         display_order: project.display_order || 0,
+        category: project.category || "",
+        completion_date: project.completion_date || "",
+        duration: project.duration || "",
+        team_size: project.team_size || undefined,
+        client: project.client || "",
+        challenges: project.challenges || "",
+        results: project.results || [],
+        github_url: project.github_url || "",
       });
     }
   }, [project]);
@@ -70,9 +89,17 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         description: formData.description,
         url: formData.url,
         screenshot_url: screenshotUrl,
-        technologies: formData.technologies.split(",").map(t => t.trim()),
+        technologies: formData.technologies.split(",").map(t => t.trim()).filter(Boolean),
         featured: formData.featured,
         display_order: formData.display_order,
+        category: formData.category || null,
+        completion_date: formData.completion_date || null,
+        duration: formData.duration || null,
+        team_size: formData.team_size || null,
+        client: formData.client || null,
+        challenges: formData.challenges || null,
+        results: formData.results.length > 0 ? formData.results : null,
+        github_url: formData.github_url || null,
       };
 
       if (project) {
@@ -107,8 +134,17 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         technologies: "",
         featured: false,
         display_order: 0,
+        category: "",
+        completion_date: "",
+        duration: "",
+        team_size: undefined,
+        client: "",
+        challenges: "",
+        results: [],
+        github_url: "",
       });
       setImageFile(null);
+      setResultInput("");
       onSuccess();
     } catch (error: any) {
       toast({
@@ -164,6 +200,19 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         </div>
 
         <div>
+          <label htmlFor="github" className="text-sm font-medium">
+            GitHub URL
+          </label>
+          <Input
+            id="github"
+            type="url"
+            value={formData.github_url}
+            onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
+            placeholder="https://github.com/username/repo"
+          />
+        </div>
+
+        <div>
           <label htmlFor="screenshot" className="text-sm font-medium">
             Screenshot
           </label>
@@ -172,6 +221,89 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
             type="file"
             accept="image/*"
             onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="category" className="text-sm font-medium">
+            Category
+          </label>
+          <Input
+            id="category"
+            value={formData.category}
+            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+            placeholder="Web App, Mobile App, Design, Automation"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="completion_date" className="text-sm font-medium">
+              Completion Date
+            </label>
+            <Input
+              id="completion_date"
+              type="date"
+              value={formData.completion_date}
+              onChange={(e) => setFormData({ ...formData, completion_date: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="duration" className="text-sm font-medium">
+              Duration
+            </label>
+            <Input
+              id="duration"
+              value={formData.duration}
+              onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+              placeholder="3 months"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="team_size" className="text-sm font-medium">
+              Team Size
+            </label>
+            <Input
+              id="team_size"
+              type="number"
+              value={formData.team_size || ""}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  team_size: e.target.value ? parseInt(e.target.value) : undefined,
+                })
+              }
+              placeholder="5"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="client" className="text-sm font-medium">
+              Client
+            </label>
+            <Input
+              id="client"
+              value={formData.client}
+              onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+              placeholder="Client name (optional)"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="challenges" className="text-sm font-medium">
+            Challenges Faced
+          </label>
+          <Textarea
+            id="challenges"
+            value={formData.challenges}
+            onChange={(e) => setFormData({ ...formData, challenges: e.target.value })}
+            placeholder="Describe key challenges encountered during the project"
+            rows={3}
           />
         </div>
 
@@ -185,6 +317,54 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
             onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
             placeholder="React, TypeScript, Tailwind"
           />
+        </div>
+
+        <div>
+          <Label>Results & Impact</Label>
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Add result (press Enter)"
+                value={resultInput}
+                onChange={(e) => setResultInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const value = resultInput.trim();
+                    if (value) {
+                      setFormData({
+                        ...formData,
+                        results: [...formData.results, value],
+                      });
+                      setResultInput("");
+                    }
+                  }
+                }}
+              />
+            </div>
+            {formData.results.length > 0 && (
+              <div className="space-y-2">
+                {formData.results.map((result, index) => (
+                  <div key={index} className="flex items-start gap-2 p-2 bg-secondary rounded">
+                    <span className="flex-1 text-sm">{result}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setFormData({
+                          ...formData,
+                          results: formData.results.filter((_, i) => i !== index),
+                        });
+                      }}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex gap-4">
