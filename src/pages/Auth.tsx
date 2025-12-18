@@ -14,13 +14,6 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
 
-  const bootstrapAdmin = async (userId: string) => {
-    // Try to insert admin role; RLS only allows if no admin exists yet
-    await supabase
-      .from("user_roles")
-      .insert({ user_id: userId, role: "admin" })
-      .then(() => {}, () => {});
-  };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,13 +31,27 @@ const Auth = () => {
       if (error) throw error;
 
       if (data.user) {
-        await bootstrapAdmin(data.user.id);
-        
-        toast({
-          title: "Account created!",
-          description: "Admin account created successfully.",
-        });
-        navigate("/admin");
+        // Check if the user has admin role
+        const { data: roles } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", data.user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+
+        if (roles) {
+          toast({
+            title: "Account created!",
+            description: "Logged in successfully as admin.",
+          });
+          navigate("/admin");
+        } else {
+          toast({
+            title: "Account created!",
+            description: "Your account has been created. Contact an administrator to get admin access.",
+          });
+          await supabase.auth.signOut();
+        }
       }
     } catch (error: any) {
       toast({
@@ -70,10 +77,7 @@ const Auth = () => {
       if (error) throw error;
 
       if (data.user) {
-        // Try to bootstrap admin role
-        await bootstrapAdmin(data.user.id);
-
-        // Re-check if user is admin
+        // Check if user is admin
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
