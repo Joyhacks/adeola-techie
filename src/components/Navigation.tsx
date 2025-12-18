@@ -32,8 +32,9 @@ export const Navigation = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="text-xl font-bold hover:text-primary transition-colors">
-            Ilori Adeola Joy
+          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <img src="/favicon.png" alt="Logo" className="w-8 h-8 rounded-full" />
+            <span className="text-xl font-bold">Ilori Adeola Joy</span>
           </Link>
 
           <div className="flex items-center gap-4">
