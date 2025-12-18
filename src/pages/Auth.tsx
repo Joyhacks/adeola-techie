@@ -107,76 +107,6 @@ const Auth = () => {
     }
   };
 
-  const handleDefaultAdmin = async () => {
-    setIsLoading(true);
-    const defaultEmail = "admin@codebyadeola.com";
-    const defaultPassword = "Admin123!";
-
-    try {
-      // Try signing up first
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: defaultEmail,
-        password: defaultPassword,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`
-        }
-      });
-
-      // If user already exists, sign in instead
-      if (signUpError?.message?.includes("already registered")) {
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email: defaultEmail,
-          password: defaultPassword,
-        });
-
-        if (signInError) throw signInError;
-
-        if (signInData.user) {
-          await bootstrapAdmin(signInData.user.id);
-
-          const { data: roles } = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", signInData.user.id)
-            .eq("role", "admin")
-            .maybeSingle();
-
-          if (roles) {
-            toast({
-              title: "Welcome!",
-              description: "Logged in as admin.",
-            });
-            navigate("/admin");
-          } else {
-            await supabase.auth.signOut();
-            toast({
-              title: "Access Denied",
-              description: "Admin access required.",
-              variant: "destructive",
-            });
-          }
-        }
-      } else if (signUpError) {
-        throw signUpError;
-      } else if (signUpData.user) {
-        await bootstrapAdmin(signUpData.user.id);
-        
-        toast({
-          title: "Admin account created!",
-          description: "Logged in successfully.",
-        });
-        navigate("/admin");
-      }
-    } catch (error: any) {
-      toast({
-        title: "Login Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
@@ -237,29 +167,6 @@ const Auth = () => {
           </button>
         </div>
 
-        {!isSignUp && (
-          <>
-            <div className="mt-4">
-              <Button
-                type="button"
-                onClick={handleDefaultAdmin}
-                variant="outline"
-                className="w-full"
-                disabled={isLoading}
-              >
-                {isLoading ? "Loading..." : "Use Default Admin"}
-              </Button>
-            </div>
-            
-            <div className="mt-4 p-4 bg-muted rounded-lg">
-              <p className="text-xs text-muted-foreground font-mono">
-                Default credentials:<br />
-                Email: admin@codebyadeola.com<br />
-                Password: Admin123!
-              </p>
-            </div>
-          </>
-        )}
       </Card>
     </div>
   );
