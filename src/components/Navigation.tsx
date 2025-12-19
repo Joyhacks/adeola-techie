@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Moon, Sun } from "lucide-react";
+import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -77,44 +78,69 @@ export const Navigation = () => {
           </div>
 
           {/* Mobile menu */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild className="md:hidden">
+          <Drawer open={isOpen} onOpenChange={setIsOpen}>
+            <DrawerTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon">
                 <Menu className="h-5 w-5" />
               </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <nav className="flex flex-col gap-6 mt-8">
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    navigate("/");
-                    setTimeout(() => scrollToSection("work"), 100);
-                  }}
-                  className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
-                  Work
-                </button>
-                <Link
-                  to="/about"
-                  onClick={() => setIsOpen(false)}
-                  className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  About
-                </Link>
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    navigate("/");
-                    setTimeout(() => scrollToSection("contact"), 100);
-                  }}
-                  className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
-                  Contact
-                </button>
+            </DrawerTrigger>
+            <DrawerContent className="h-[70vh]">
+              <div className="flex justify-end p-4">
+                <DrawerClose asChild>
+                  <Button variant="ghost" size="icon">
+                    <X className="h-5 w-5" />
+                  </Button>
+                </DrawerClose>
+              </div>
+              <nav className="flex flex-col gap-6 p-6">
+                <AnimatePresence>
+                  {isOpen && (
+                    <>
+                      <motion.button
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        onClick={() => {
+                          setIsOpen(false);
+                          navigate("/");
+                          setTimeout(() => scrollToSection("work"), 100);
+                        }}
+                        className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left"
+                      >
+                        Work
+                      </motion.button>
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.15 }}
+                      >
+                        <Link
+                          to="/about"
+                          onClick={() => setIsOpen(false)}
+                          className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          About
+                        </Link>
+                      </motion.div>
+                      <motion.button
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        onClick={() => {
+                          setIsOpen(false);
+                          navigate("/");
+                          setTimeout(() => scrollToSection("contact"), 100);
+                        }}
+                        className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left"
+                      >
+                        Contact
+                      </motion.button>
+                    </>
+                  )}
+                </AnimatePresence>
               </nav>
-            </SheetContent>
-          </Sheet>
+            </DrawerContent>
+          </Drawer>
         </div>
       </div>
     </nav>
