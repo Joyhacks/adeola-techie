@@ -64,8 +64,11 @@ export type Database = {
           gallery_images: string[] | null
           github_url: string | null
           id: string
+          key_features: string[] | null
+          problem_statement: string | null
           results: string[] | null
           screenshot_url: string | null
+          solution_approach: string | null
           team_size: number | null
           technologies: string[] | null
           title: string
@@ -87,8 +90,11 @@ export type Database = {
           gallery_images?: string[] | null
           github_url?: string | null
           id?: string
+          key_features?: string[] | null
+          problem_statement?: string | null
           results?: string[] | null
           screenshot_url?: string | null
+          solution_approach?: string | null
           team_size?: number | null
           technologies?: string[] | null
           title: string
@@ -110,8 +116,11 @@ export type Database = {
           gallery_images?: string[] | null
           github_url?: string | null
           id?: string
+          key_features?: string[] | null
+          problem_statement?: string | null
           results?: string[] | null
           screenshot_url?: string | null
+          solution_approach?: string | null
           team_size?: number | null
           technologies?: string[] | null
           title?: string
