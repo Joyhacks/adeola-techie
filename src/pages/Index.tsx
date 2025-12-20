@@ -1,5 +1,7 @@
 import { Navigation } from "@/components/Navigation";
 import { HeroSection } from "@/components/HeroSection";
+import { AboutSection } from "@/components/AboutSection";
+import { ServicesSection } from "@/components/ServicesSection";
 import { WorkSection } from "@/components/WorkSection";
 import { TechStackSection } from "@/components/TechStackSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
@@ -20,6 +22,12 @@ const Index = () => {
         <Navigation />
         <HeroSection />
         <ScrollReveal>
+          <AboutSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.1}>
+          <ServicesSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.1}>
           <WorkSection />
         </ScrollReveal>
         <ScrollReveal delay={0.2}>
