@@ -61,6 +61,7 @@ export type Database = {
           display_order: number | null
           duration: string | null
           featured: boolean | null
+          gallery_images: string[] | null
           github_url: string | null
           id: string
           results: string[] | null
@@ -83,6 +84,7 @@ export type Database = {
           display_order?: number | null
           duration?: string | null
           featured?: boolean | null
+          gallery_images?: string[] | null
           github_url?: string | null
           id?: string
           results?: string[] | null
@@ -105,6 +107,7 @@ export type Database = {
           display_order?: number | null
           duration?: string | null
           featured?: boolean | null
+          gallery_images?: string[] | null
           github_url?: string | null
           id?: string
           results?: string[] | null
