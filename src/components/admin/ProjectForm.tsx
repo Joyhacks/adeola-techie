@@ -36,11 +36,16 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
     results: [] as string[],
     github_url: "",
     gallery_images: [] as string[],
+    problem_statement: "",
+    solution_approach: "",
+    key_features: [] as string[],
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [resultInput, setResultInput] = useState("");
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+
+  const [featureInput, setFeatureInput] = useState("");
 
   useEffect(() => {
     if (project) {
@@ -60,6 +65,9 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         results: project.results || [],
         github_url: project.github_url || "",
         gallery_images: project.gallery_images || [],
+        problem_statement: project.problem_statement || "",
+        solution_approach: project.solution_approach || "",
+        key_features: project.key_features || [],
       });
     }
   }, [project]);
@@ -160,6 +168,9 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         results: formData.results.length > 0 ? formData.results : null,
         github_url: formData.github_url || null,
         gallery_images: formData.gallery_images.length > 0 ? formData.gallery_images : [],
+        problem_statement: formData.problem_statement || null,
+        solution_approach: formData.solution_approach || null,
+        key_features: formData.key_features.length > 0 ? formData.key_features : null,
       };
 
       if (project) {
@@ -203,10 +214,14 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         results: [],
         github_url: "",
         gallery_images: [],
+        problem_statement: "",
+        solution_approach: "",
+        key_features: [],
       });
       setImageFile(null);
       setGalleryFiles([]);
       setResultInput("");
+      setFeatureInput("");
       onSuccess();
     } catch (error: any) {
       toast({
@@ -427,9 +442,90 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
           </div>
         </div>
 
+        {/* Case Study Section */}
+        <div className="border-t pt-4 mt-4">
+          <h3 className="text-lg font-semibold mb-4">Case Study Details</h3>
+          
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="problem_statement" className="text-sm font-medium">
+                The Challenge / Problem Statement
+              </label>
+              <Textarea
+                id="problem_statement"
+                value={formData.problem_statement}
+                onChange={(e) => setFormData({ ...formData, problem_statement: e.target.value })}
+                placeholder="What problem was the client facing? What pain points needed to be solved?"
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="solution_approach" className="text-sm font-medium">
+                The Solution / Approach
+              </label>
+              <Textarea
+                id="solution_approach"
+                value={formData.solution_approach}
+                onChange={(e) => setFormData({ ...formData, solution_approach: e.target.value })}
+                placeholder="How did you approach and solve the problem? What was your strategy?"
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <Label>Key Features</Label>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Add feature (press Enter)"
+                    value={featureInput}
+                    onChange={(e) => setFeatureInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const value = featureInput.trim();
+                        if (value) {
+                          setFormData({
+                            ...formData,
+                            key_features: [...formData.key_features, value],
+                          });
+                          setFeatureInput("");
+                        }
+                      }
+                    }}
+                  />
+                </div>
+                {formData.key_features.length > 0 && (
+                  <div className="space-y-2">
+                    {formData.key_features.map((feature, index) => (
+                      <div key={index} className="flex items-start gap-2 p-2 bg-secondary rounded">
+                        <span className="flex-1 text-sm">{feature}</span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setFormData({
+                              ...formData,
+                              key_features: formData.key_features.filter((_, i) => i !== index),
+                            });
+                          }}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div>
           <label htmlFor="challenges" className="text-sm font-medium">
-            Challenges Faced
+            Challenges Faced (Legacy)
           </label>
           <Textarea
             id="challenges"
