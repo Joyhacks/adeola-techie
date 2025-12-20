@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Calendar, Coffee, Rocket } from "lucide-react";
+import { MapPin, Calendar, Coffee, Rocket, Github, Linkedin, Twitter, Instagram } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const highlights = [
@@ -15,23 +15,55 @@ const skills = [
   "UI/UX Design", "Figma", "PostgreSQL", "AWS"
 ];
 
+interface ProfileData {
+  headshot_url: string | null;
+  profile_name: string;
+  profile_title: string;
+  profile_bio: string;
+  social_github: string | null;
+  social_linkedin: string | null;
+  social_twitter: string | null;
+  social_instagram: string | null;
+}
+
+const defaultProfile: ProfileData = {
+  headshot_url: null,
+  profile_name: "Ilori Adeola Joy",
+  profile_title: "Full-Stack Developer",
+  profile_bio: "A passionate full-stack developer and designer with over 5 years of experience crafting digital experiences that make a difference.",
+  social_github: null,
+  social_linkedin: null,
+  social_twitter: null,
+  social_instagram: null,
+};
+
 export const AboutSection = () => {
-  const [headshotUrl, setHeadshotUrl] = useState<string | null>(null);
+  const [profile, setProfile] = useState<ProfileData>(defaultProfile);
 
   useEffect(() => {
-    const fetchHeadshot = async () => {
+    const fetchProfile = async () => {
       const { data } = await supabase
         .from("site_settings")
-        .select("value")
-        .eq("key", "headshot_url")
-        .maybeSingle();
+        .select("key, value");
       
-      if (data?.value) {
-        setHeadshotUrl(data.value);
+      if (data) {
+        const settings: Partial<ProfileData> = {};
+        data.forEach((item) => {
+          settings[item.key as keyof ProfileData] = item.value;
+        });
+        setProfile({ ...defaultProfile, ...settings });
       }
     };
-    fetchHeadshot();
+    fetchProfile();
   }, []);
+
+  const socialLinks = [
+    { url: profile.social_github, icon: Github, label: "GitHub" },
+    { url: profile.social_linkedin, icon: Linkedin, label: "LinkedIn" },
+    { url: profile.social_twitter, icon: Twitter, label: "Twitter" },
+    { url: profile.social_instagram, icon: Instagram, label: "Instagram" },
+  ].filter(link => link.url);
+
   return (
     <section id="about" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
       {/* Background elements */}
@@ -55,19 +87,21 @@ export const AboutSection = () => {
               
               {/* Profile image */}
               <div className="relative rounded-2xl bg-card border border-border overflow-hidden aspect-square flex items-center justify-center">
-                {headshotUrl ? (
+                {profile.headshot_url ? (
                   <img
-                    src={headshotUrl}
-                    alt="Ilori Adeola Joy"
+                    src={profile.headshot_url}
+                    alt={profile.profile_name}
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="text-center p-8">
                     <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-accent mb-6 flex items-center justify-center">
-                      <span className="text-5xl font-bold text-primary-foreground">IA</span>
+                      <span className="text-5xl font-bold text-primary-foreground">
+                        {profile.profile_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                      </span>
                     </div>
-                    <h3 className="text-xl font-semibold gradient-text">Ilori Adeola Joy</h3>
-                    <p className="text-muted-foreground">Full-Stack Developer</p>
+                    <h3 className="text-xl font-semibold gradient-text">{profile.profile_name}</h3>
+                    <p className="text-muted-foreground">{profile.profile_title}</p>
                   </div>
                 )}
               </div>
@@ -110,9 +144,7 @@ export const AboutSection = () => {
 
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Hi, I'm <span className="text-foreground font-semibold">Ilori Adeola Joy</span> — a passionate 
-                full-stack developer and designer with over 5 years of experience crafting digital experiences 
-                that make a difference.
+                Hi, I'm <span className="text-foreground font-semibold">{profile.profile_name}</span> — {profile.profile_bio}
               </p>
               <p>
                 My journey in tech started with a curiosity for how things work and evolved into a deep love 
@@ -125,6 +157,24 @@ export const AboutSection = () => {
                 bring fresh ideas to life.
               </p>
             </div>
+
+            {/* Social Links */}
+            {socialLinks.length > 0 && (
+              <div className="flex gap-3">
+                {socialLinks.map((link, index) => (
+                  <a
+                    key={index}
+                    href={link.url!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3 rounded-full bg-secondary hover:bg-primary/10 hover:text-primary transition-colors"
+                    aria-label={link.label}
+                  >
+                    <link.icon className="w-5 h-5" />
+                  </a>
+                ))}
+              </div>
+            )}
 
             {/* Skills */}
             <div>
