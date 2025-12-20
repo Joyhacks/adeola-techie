@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ProjectForm } from "@/components/admin/ProjectForm";
 import { ProjectList } from "@/components/admin/ProjectList";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
+import { ProfileSettings } from "@/components/admin/ProfileSettings";
 import { Settings as SettingsIcon } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -123,8 +124,9 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="projects" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-2 mb-8">
+          <TabsList className="grid w-full max-w-md grid-cols-3 mb-8">
             <TabsTrigger value="projects">Projects</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -152,6 +154,13 @@ const Admin = () => {
                   onDelete={loadProjects}
                 />
               </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="profile">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold mb-4">Profile Settings</h2>
+              <ProfileSettings />
             </div>
           </TabsContent>
 
