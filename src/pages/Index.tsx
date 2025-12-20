@@ -6,6 +6,7 @@ import { ProcessSection } from "@/components/ProcessSection";
 import { WorkSection } from "@/components/WorkSection";
 import { TechStackSection } from "@/components/TechStackSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { FAQSection } from "@/components/FAQSection";
 import { ContactSection } from "@/components/ContactSection";
 import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
@@ -39,6 +40,9 @@ const Index = () => {
         </ScrollReveal>
         <ScrollReveal delay={0.2}>
           <TestimonialsSection />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <FAQSection />
         </ScrollReveal>
         <ScrollReveal delay={0.2}>
           <ContactSection />
