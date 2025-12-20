@@ -1,5 +1,7 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Calendar, Coffee, Rocket } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const highlights = [
   { icon: Calendar, label: "5+ Years Experience" },
@@ -14,6 +16,22 @@ const skills = [
 ];
 
 export const AboutSection = () => {
+  const [headshotUrl, setHeadshotUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchHeadshot = async () => {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "headshot_url")
+        .maybeSingle();
+      
+      if (data?.value) {
+        setHeadshotUrl(data.value);
+      }
+    };
+    fetchHeadshot();
+  }, []);
   return (
     <section id="about" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
       {/* Background elements */}
@@ -35,15 +53,23 @@ export const AboutSection = () => {
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 transform rotate-3" />
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 transform -rotate-3" />
               
-              {/* Profile placeholder - replace with actual image */}
+              {/* Profile image */}
               <div className="relative rounded-2xl bg-card border border-border overflow-hidden aspect-square flex items-center justify-center">
-                <div className="text-center p-8">
-                  <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-accent mb-6 flex items-center justify-center">
-                    <span className="text-5xl font-bold text-primary-foreground">IA</span>
+                {headshotUrl ? (
+                  <img
+                    src={headshotUrl}
+                    alt="Ilori Adeola Joy"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="text-center p-8">
+                    <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-accent mb-6 flex items-center justify-center">
+                      <span className="text-5xl font-bold text-primary-foreground">IA</span>
+                    </div>
+                    <h3 className="text-xl font-semibold gradient-text">Ilori Adeola Joy</h3>
+                    <p className="text-muted-foreground">Full-Stack Developer</p>
                   </div>
-                  <h3 className="text-xl font-semibold gradient-text">Ilori Adeola Joy</h3>
-                  <p className="text-muted-foreground">Full-Stack Developer</p>
-                </div>
+                )}
               </div>
             </div>
 
