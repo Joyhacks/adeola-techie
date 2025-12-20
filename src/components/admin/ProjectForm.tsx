@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { X } from "lucide-react";
+import { X, Plus, Image as ImageIcon, Upload } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -35,9 +35,12 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
     challenges: "",
     results: [] as string[],
     github_url: "",
+    gallery_images: [] as string[],
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [resultInput, setResultInput] = useState("");
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
 
   useEffect(() => {
     if (project) {
@@ -56,9 +59,65 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         challenges: project.challenges || "",
         results: project.results || [],
         github_url: project.github_url || "",
+        gallery_images: project.gallery_images || [],
       });
     }
   }, [project]);
+
+  const uploadGalleryImage = async (file: File): Promise<string> => {
+    const fileExt = file.name.split(".").pop();
+    const fileName = `gallery-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const { error: uploadError } = await supabase.storage
+      .from("project-images")
+      .upload(fileName, file);
+
+    if (uploadError) throw uploadError;
+
+    const { data: { publicUrl } } = supabase.storage
+      .from("project-images")
+      .getPublicUrl(fileName);
+
+    return publicUrl;
+  };
+
+  const handleAddGalleryImages = async () => {
+    if (galleryFiles.length === 0) return;
+    
+    setIsUploadingGallery(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of galleryFiles) {
+        const url = await uploadGalleryImage(file);
+        uploadedUrls.push(url);
+      }
+      
+      setFormData({
+        ...formData,
+        gallery_images: [...formData.gallery_images, ...uploadedUrls],
+      });
+      setGalleryFiles([]);
+      
+      toast({
+        title: "Success!",
+        description: `${uploadedUrls.length} image(s) uploaded successfully.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Upload Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingGallery(false);
+    }
+  };
+
+  const removeGalleryImage = (index: number) => {
+    setFormData({
+      ...formData,
+      gallery_images: formData.gallery_images.filter((_, i) => i !== index),
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,11 +126,11 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
     try {
       let screenshotUrl = project?.screenshot_url || "";
 
-      // Upload image if provided
+      // Upload main image if provided
       if (imageFile) {
         const fileExt = imageFile.name.split(".").pop();
         const fileName = `${Date.now()}.${fileExt}`;
-        const { error: uploadError, data } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from("project-images")
           .upload(fileName, imageFile);
 
@@ -100,6 +159,7 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         challenges: formData.challenges || null,
         results: formData.results.length > 0 ? formData.results : null,
         github_url: formData.github_url || null,
+        gallery_images: formData.gallery_images.length > 0 ? formData.gallery_images : [],
       };
 
       if (project) {
@@ -142,8 +202,10 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
         challenges: "",
         results: [],
         github_url: "",
+        gallery_images: [],
       });
       setImageFile(null);
+      setGalleryFiles([]);
       setResultInput("");
       onSuccess();
     } catch (error: any) {
@@ -212,9 +274,10 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
           />
         </div>
 
+        {/* Main Screenshot */}
         <div>
           <label htmlFor="screenshot" className="text-sm font-medium">
-            Screenshot
+            Main Screenshot (Cover Image)
           </label>
           <Input
             id="screenshot"
@@ -222,6 +285,76 @@ export const ProjectForm = ({ project, onSuccess, onCancel }: ProjectFormProps) 
             accept="image/*"
             onChange={(e) => setImageFile(e.target.files?.[0] || null)}
           />
+          {project?.screenshot_url && !imageFile && (
+            <div className="mt-2 relative w-32 h-20 rounded-md overflow-hidden border">
+              <img 
+                src={project.screenshot_url} 
+                alt="Current screenshot" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Gallery Images */}
+        <div className="space-y-3">
+          <Label className="flex items-center gap-2">
+            <ImageIcon className="w-4 h-4" />
+            Project Gallery Images
+          </Label>
+          
+          {/* Existing gallery images */}
+          {formData.gallery_images.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {formData.gallery_images.map((url, index) => (
+                <div key={index} className="relative group aspect-video rounded-lg overflow-hidden border bg-muted">
+                  <img 
+                    src={url} 
+                    alt={`Gallery ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeGalleryImage(index)}
+                    className="absolute top-1 right-1 p-1 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Add new gallery images */}
+          <div className="flex gap-2">
+            <Input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setGalleryFiles(Array.from(e.target.files || []))}
+              className="flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleAddGalleryImages}
+              disabled={galleryFiles.length === 0 || isUploadingGallery}
+            >
+              {isUploadingGallery ? (
+                "Uploading..."
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-1" />
+                  Add
+                </>
+              )}
+            </Button>
+          </div>
+          {galleryFiles.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {galleryFiles.length} file(s) selected. Click "Add" to upload.
+            </p>
+          )}
         </div>
 
         <div>

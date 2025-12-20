@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github, Calendar, Users, Clock, CheckCircle2 } from "lucide-react";
+import { ProjectGallery } from "@/components/ProjectGallery";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -21,9 +22,11 @@ interface ProjectModalProps {
 export const ProjectModal = ({ project, open, onOpenChange }: ProjectModalProps) => {
   if (!project) return null;
 
+  const hasGallery = project.screenshot_url || (project.gallery_images && project.gallery_images.length > 0);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl md:text-3xl gradient-text">
             {project.title}
@@ -35,14 +38,13 @@ export const ProjectModal = ({ project, open, onOpenChange }: ProjectModalProps)
           )}
         </DialogHeader>
 
-        {project.screenshot_url && (
-          <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden">
-            <img
-              src={project.screenshot_url}
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+        {/* Project Gallery */}
+        {hasGallery && (
+          <ProjectGallery
+            images={project.gallery_images || []}
+            mainImage={project.screenshot_url || undefined}
+            title={project.title}
+          />
         )}
 
         <div className="space-y-6">
