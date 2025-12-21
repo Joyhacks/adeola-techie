@@ -201,14 +201,6 @@ export const AboutSection = () => {
               >
                 Get in Touch
               </a>
-              <a
-                href="/Ilori_Adeola_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 border border-border rounded-full font-medium hover:bg-secondary transition-colors"
-              >
-                Download CV
-              </a>
             </div>
 
             {/* Mobile highlights */}
