@@ -8,7 +8,7 @@ import { ProjectForm } from "@/components/admin/ProjectForm";
 import { ProjectList } from "@/components/admin/ProjectList";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { ProfileSettings } from "@/components/admin/ProfileSettings";
-import { Settings as SettingsIcon, Smartphone } from "lucide-react";
+import { Settings as SettingsIcon } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -113,10 +113,6 @@ const Admin = () => {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-4xl font-bold">Admin Panel</h1>
           <div className="flex gap-2">
-            <Button onClick={() => navigate("/app-download")} variant="outline">
-              <Smartphone className="w-4 h-4 mr-2" />
-              Build APK
-            </Button>
             <Button onClick={() => navigate("/settings")} variant="outline">
               <SettingsIcon className="w-4 h-4 mr-2" />
               Settings
