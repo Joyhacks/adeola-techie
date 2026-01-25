@@ -1,7 +1,7 @@
 import { Figma, Code, Zap, Palette, Boxes, Sparkles, Laptop, Globe, Cpu } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 const skills = [
   { icon: Figma, name: "Figma", percentage: 95, color: "hsl(var(--primary))", experience: "4+ years", description: "UI/UX Design & Prototyping" },
@@ -30,10 +30,36 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [isHovered, setIsHovered] = useState(false);
+  const [isTapped, setIsTapped] = useState(false);
+  
+  const isActive = isHovered || isTapped;
   
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+  const handleTap = () => {
+    setIsTapped(prev => !prev);
+  };
+
+  // Close tooltip when clicking outside on mobile
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      if (ref.current && !(ref.current as HTMLElement).contains(e.target as Node)) {
+        setIsTapped(false);
+      }
+    };
+    
+    if (isTapped) {
+      document.addEventListener('touchstart', handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isTapped]);
 
   return (
     <motion.div
@@ -42,16 +68,18 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
       whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.98 }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="flex flex-col items-center gap-3 cursor-pointer group"
+      onClick={handleTap}
+      className="flex flex-col items-center gap-3 cursor-pointer group select-none"
     >
       <div className="relative w-28 h-28 sm:w-32 sm:h-32">
-        {/* Glow effect on hover */}
+        {/* Glow effect on hover/tap */}
         <motion.div
           className="absolute inset-0 rounded-full blur-xl"
           initial={{ opacity: 0 }}
-          animate={{ opacity: isHovered ? 0.4 : 0 }}
+          animate={{ opacity: isActive ? 0.4 : 0 }}
           transition={{ duration: 0.3 }}
           style={{ backgroundColor: color }}
         />
@@ -81,7 +109,7 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
             initial={{ strokeDashoffset: circumference }}
             animate={isInView ? { 
               strokeDashoffset,
-              strokeWidth: isHovered ? 10 : 8,
+              strokeWidth: isActive ? 10 : 8,
             } : { strokeDashoffset: circumference }}
             transition={{ 
               strokeDashoffset: { duration: 1.5, delay: index * 0.1, ease: "easeOut" },
@@ -90,11 +118,11 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
             className="drop-shadow-[0_0_8px_var(--tw-shadow-color)]"
             style={{ 
               "--tw-shadow-color": color,
-              filter: isHovered ? `drop-shadow(0 0 12px ${color})` : `drop-shadow(0 0 6px ${color})`
+              filter: isActive ? `drop-shadow(0 0 12px ${color})` : `drop-shadow(0 0 6px ${color})`
             } as React.CSSProperties}
           />
           
-          {/* Secondary decorative ring on hover */}
+          {/* Secondary decorative ring on hover/tap */}
           <motion.circle
             cx="50"
             cy="50"
@@ -105,8 +133,8 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
             strokeDasharray="4 4"
             initial={{ opacity: 0, rotate: 0 }}
             animate={{ 
-              opacity: isHovered ? 0.6 : 0,
-              rotate: isHovered ? 360 : 0
+              opacity: isActive ? 0.6 : 0,
+              rotate: isActive ? 360 : 0
             }}
             transition={{ 
               opacity: { duration: 0.3 },
@@ -122,13 +150,13 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
             className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-1"
             style={{ backgroundColor: `${color}20` }}
             animate={{ 
-              scale: isHovered ? 1.1 : 1,
-              backgroundColor: isHovered ? `${color}30` : `${color}20`
+              scale: isActive ? 1.1 : 1,
+              backgroundColor: isActive ? `${color}30` : `${color}20`
             }}
             transition={{ duration: 0.2 }}
           >
             <motion.div
-              animate={{ rotate: isHovered ? 360 : 0 }}
+              animate={{ rotate: isActive ? 360 : 0 }}
               transition={{ duration: 0.5 }}
             >
               <Icon className="w-5 h-5 sm:w-6 sm:h-6" style={{ color }} />
@@ -150,12 +178,12 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
           {name}
         </span>
         
-        {/* Additional details on hover */}
+        {/* Additional details on hover/tap */}
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ 
-            opacity: isHovered ? 1 : 0,
-            height: isHovered ? "auto" : 0
+            opacity: isActive ? 1 : 0,
+            height: isActive ? "auto" : 0
           }}
           transition={{ duration: 0.2 }}
           className="overflow-hidden"
