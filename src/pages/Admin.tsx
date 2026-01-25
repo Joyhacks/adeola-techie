@@ -8,7 +8,8 @@ import { ProjectForm } from "@/components/admin/ProjectForm";
 import { ProjectList } from "@/components/admin/ProjectList";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { ProfileSettings } from "@/components/admin/ProfileSettings";
-import { Settings as SettingsIcon } from "lucide-react";
+import { ContentManager } from "@/components/admin/ContentManager";
+import { Settings as SettingsIcon, FileText } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -124,8 +125,9 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="projects" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3 mb-8">
+          <TabsList className="grid w-full max-w-lg grid-cols-4 mb-8">
             <TabsTrigger value="projects">Projects</TabsTrigger>
+            <TabsTrigger value="content">Content</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
@@ -155,6 +157,10 @@ const Admin = () => {
                 />
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="content">
+            <ContentManager />
           </TabsContent>
 
           <TabsContent value="profile">
