@@ -9,6 +9,7 @@ import { ProjectList } from "@/components/admin/ProjectList";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { ProfileSettings } from "@/components/admin/ProfileSettings";
 import { ContentManager } from "@/components/admin/ContentManager";
+import { PortfolioSwitcher } from "@/components/admin/PortfolioSwitcher";
 import { Settings as SettingsIcon, FileText } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -21,6 +22,7 @@ const Admin = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [selectedPortfolioId, setSelectedPortfolioId] = useState<string | undefined>();
 
   useEffect(() => {
     checkAdminAccess();
@@ -124,13 +126,21 @@ const Admin = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="projects" className="w-full">
-          <TabsList className="grid w-full max-w-lg grid-cols-4 mb-8">
+        <Tabs defaultValue="portfolios" className="w-full">
+          <TabsList className="grid w-full max-w-2xl grid-cols-5 mb-8">
+            <TabsTrigger value="portfolios">Portfolios</TabsTrigger>
             <TabsTrigger value="projects">Projects</TabsTrigger>
             <TabsTrigger value="content">Content</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="portfolios">
+            <PortfolioSwitcher
+              selectedPortfolioId={selectedPortfolioId}
+              onPortfolioChange={setSelectedPortfolioId}
+            />
+          </TabsContent>
 
           <TabsContent value="projects">
             <div className="grid gap-8 md:grid-cols-2">
@@ -160,7 +170,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="content">
-            <ContentManager />
+            <ContentManager portfolioId={selectedPortfolioId} />
           </TabsContent>
 
           <TabsContent value="profile">
