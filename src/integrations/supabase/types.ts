@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      portfolios: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean | null
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       project_analytics: {
         Row: {
           created_at: string
@@ -65,6 +92,7 @@ export type Database = {
           github_url: string | null
           id: string
           key_features: string[] | null
+          portfolio_id: string | null
           problem_statement: string | null
           results: string[] | null
           screenshot_url: string | null
@@ -91,6 +119,7 @@ export type Database = {
           github_url?: string | null
           id?: string
           key_features?: string[] | null
+          portfolio_id?: string | null
           problem_statement?: string | null
           results?: string[] | null
           screenshot_url?: string | null
@@ -117,6 +146,7 @@ export type Database = {
           github_url?: string | null
           id?: string
           key_features?: string[] | null
+          portfolio_id?: string | null
           problem_statement?: string | null
           results?: string[] | null
           screenshot_url?: string | null
@@ -128,13 +158,22 @@ export type Database = {
           url?: string | null
           view_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "projects_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       section_content: {
         Row: {
           content: Json
           created_at: string
           id: string
+          portfolio_id: string | null
           section_key: string
           updated_at: string
         }
@@ -142,6 +181,7 @@ export type Database = {
           content?: Json
           created_at?: string
           id?: string
+          portfolio_id?: string | null
           section_key: string
           updated_at?: string
         }
@@ -149,16 +189,26 @@ export type Database = {
           content?: Json
           created_at?: string
           id?: string
+          portfolio_id?: string | null
           section_key?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "section_content_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {
           created_at: string
           id: string
           key: string
+          portfolio_id: string | null
           updated_at: string
           value: string | null
         }
@@ -166,6 +216,7 @@ export type Database = {
           created_at?: string
           id?: string
           key: string
+          portfolio_id?: string | null
           updated_at?: string
           value?: string | null
         }
@@ -173,10 +224,19 @@ export type Database = {
           created_at?: string
           id?: string
           key?: string
+          portfolio_id?: string | null
           updated_at?: string
           value?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
