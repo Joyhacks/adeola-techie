@@ -9,22 +9,33 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2, Save, Image as ImageIcon } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ImageUpload } from "./ImageUpload";
 import type { Json } from "@/integrations/supabase/types";
 
-export const ContentManager = () => {
+interface ContentManagerProps {
+  portfolioId?: string;
+}
+
+export const ContentManager = ({ portfolioId }: ContentManagerProps) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [content, setContent] = useState<Record<string, Record<string, unknown>>>({});
 
   useEffect(() => {
     fetchContent();
-  }, []);
+  }, [portfolioId]);
 
   const fetchContent = async () => {
     try {
-      const { data, error } = await supabase
-        .from("section_content")
-        .select("*");
+      let query = supabase.from("section_content").select("*");
+      
+      if (portfolioId) {
+        query = query.eq("portfolio_id", portfolioId);
+      } else {
+        query = query.is("portfolio_id", null);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
 
@@ -47,12 +58,41 @@ export const ContentManager = () => {
   const saveSection = async (sectionKey: string) => {
     setSaving(true);
     try {
-      const { error } = await supabase
+      // Check if record exists for this portfolio
+      let query = supabase
         .from("section_content")
-        .update({ content: content[sectionKey] as unknown as Json })
+        .select("id")
         .eq("section_key", sectionKey);
+      
+      if (portfolioId) {
+        query = query.eq("portfolio_id", portfolioId);
+      } else {
+        query = query.is("portfolio_id", null);
+      }
+      
+      const { data: existing } = await query.maybeSingle();
 
-      if (error) throw error;
+      if (existing) {
+        // Update existing
+        const { error } = await supabase
+          .from("section_content")
+          .update({ content: content[sectionKey] as unknown as Json })
+          .eq("id", existing.id);
+
+        if (error) throw error;
+      } else {
+        // Insert new
+        const { error } = await supabase
+          .from("section_content")
+          .insert({
+            section_key: sectionKey,
+            content: content[sectionKey] as unknown as Json,
+            portfolio_id: portfolioId || null,
+          });
+
+        if (error) throw error;
+      }
+
       toast.success(`${sectionKey} section saved!`);
     } catch (error) {
       console.error("Error saving content:", error);
@@ -152,6 +192,18 @@ export const ContentManager = () => {
               <CardDescription>Edit the main headline and call-to-action</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <ImageUpload
+                value={(content.hero?.backgroundImage as string) || ""}
+                onChange={(url) => updateField("hero", "backgroundImage", url)}
+                folder="hero"
+                label="Background Image"
+              />
+              <ImageUpload
+                value={(content.hero?.profileImage as string) || ""}
+                onChange={(url) => updateField("hero", "profileImage", url)}
+                folder="hero"
+                label="Profile Image"
+              />
               <div className="space-y-2">
                 <Label htmlFor="headline">Headline</Label>
                 <Input
