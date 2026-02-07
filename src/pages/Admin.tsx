@@ -10,7 +10,8 @@ import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { ProfileSettings } from "@/components/admin/ProfileSettings";
 import { ContentManager } from "@/components/admin/ContentManager";
 import { PortfolioSwitcher } from "@/components/admin/PortfolioSwitcher";
-import { Settings as SettingsIcon, FileText } from "lucide-react";
+import { PageBuilder } from "@/components/page-builder/PageBuilder";
+import { Settings as SettingsIcon } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
@@ -126,14 +127,19 @@ const Admin = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="portfolios" className="w-full">
-          <TabsList className="grid w-full max-w-2xl grid-cols-5 mb-8">
+        <Tabs defaultValue="page-builder" className="w-full">
+          <TabsList className="grid w-full max-w-3xl grid-cols-6 mb-8">
+            <TabsTrigger value="page-builder">Page Builder</TabsTrigger>
             <TabsTrigger value="portfolios">Portfolios</TabsTrigger>
             <TabsTrigger value="projects">Projects</TabsTrigger>
             <TabsTrigger value="content">Content</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="page-builder">
+            <PageBuilder portfolioId={selectedPortfolioId} />
+          </TabsContent>
 
           <TabsContent value="portfolios">
             <PortfolioSwitcher
