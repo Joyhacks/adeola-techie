@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      page_blocks: {
+        Row: {
+          block_data: Json
+          block_type: string
+          created_at: string
+          display_order: number
+          id: string
+          page_key: string
+          parent_id: string | null
+          portfolio_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          block_data?: Json
+          block_type: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          page_key?: string
+          parent_id?: string | null
+          portfolio_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          block_data?: Json
+          block_type?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          page_key?: string
+          parent_id?: string | null
+          portfolio_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_blocks_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "page_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_blocks_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolios: {
         Row: {
           created_at: string
