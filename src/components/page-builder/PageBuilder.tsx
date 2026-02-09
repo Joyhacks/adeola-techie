@@ -23,21 +23,40 @@ import { SortableBlock } from "./SortableBlock";
 import { PropertyEditor } from "./PropertyEditor";
 import { BlockRenderer } from "./BlockRenderer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Save, Eye, EyeOff } from "lucide-react";
+import { Loader2, Save, Eye, EyeOff, ChevronDown, Plus, Trash2, FileText } from "lucide-react";
 
 interface PageBuilderProps {
   portfolioId: string | undefined;
   pageKey?: string;
 }
 
-export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps) => {
+export const PageBuilder = ({ portfolioId, pageKey: initialPageKey = "home" }: PageBuilderProps) => {
   const [blocks, setBlocks] = useState<PageBlock[]>([]);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [currentPageKey, setCurrentPageKey] = useState(initialPageKey);
+  const [pages, setPages] = useState<string[]>([]);
+  const [showNewPageDialog, setShowNewPageDialog] = useState(false);
+  const [newPageName, setNewPageName] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -51,8 +70,24 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
   useEffect(() => {
     if (portfolioId) {
       loadBlocks();
+      loadPages();
     }
-  }, [portfolioId, pageKey]);
+  }, [portfolioId, currentPageKey]);
+
+  const loadPages = async () => {
+    if (!portfolioId) return;
+    try {
+      const { data } = await supabase
+        .from("page_blocks")
+        .select("page_key")
+        .eq("portfolio_id", portfolioId);
+      const uniqueKeys = [...new Set((data || []).map(d => d.page_key))];
+      if (!uniqueKeys.includes("home")) uniqueKeys.unshift("home");
+      setPages(uniqueKeys);
+    } catch (error) {
+      console.error("Error loading pages:", error);
+    }
+  };
 
   const loadBlocks = async () => {
     if (!portfolioId) return;
@@ -63,7 +98,7 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
         .from("page_blocks")
         .select("*")
         .eq("portfolio_id", portfolioId)
-        .eq("page_key", pageKey)
+        .eq("page_key", currentPageKey)
         .order("display_order", { ascending: true });
 
       if (error) throw error;
@@ -92,14 +127,14 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
         .from("page_blocks")
         .delete()
         .eq("portfolio_id", portfolioId)
-        .eq("page_key", pageKey);
+        .eq("page_key", currentPageKey);
 
       // Insert all current blocks
       if (blocks.length > 0) {
         const blocksToInsert = blocks.map((block, index) => ({
           id: block.id,
           portfolio_id: portfolioId,
-          page_key: pageKey,
+          page_key: currentPageKey,
           block_type: block.block_type,
           block_data: block.block_data as unknown as Record<string, unknown>,
           display_order: index,
@@ -141,7 +176,7 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
       const newBlock: PageBlock = {
         id: crypto.randomUUID(),
         portfolio_id: portfolioId || null,
-        page_key: pageKey,
+        page_key: currentPageKey,
         block_type: blockType,
         block_data: config.defaultData,
         display_order: blocks.length,
@@ -209,6 +244,40 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
 
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId) || null;
 
+  const handleCreatePage = () => {
+    const key = newPageName.trim().toLowerCase().replace(/\s+/g, '-');
+    if (!key) return;
+    if (pages.includes(key)) {
+      toast.error("Page already exists");
+      return;
+    }
+    setPages(prev => [...prev, key]);
+    setCurrentPageKey(key);
+    setBlocks([]);
+    setSelectedBlockId(null);
+    setNewPageName("");
+    setShowNewPageDialog(false);
+    toast.success(`Page "${key}" created`);
+  };
+
+  const handleDeletePage = async (key: string) => {
+    if (key === "home") {
+      toast.error("Cannot delete the home page");
+      return;
+    }
+    if (!portfolioId) return;
+    await supabase
+      .from("page_blocks")
+      .delete()
+      .eq("portfolio_id", portfolioId)
+      .eq("page_key", key);
+    setPages(prev => prev.filter(p => p !== key));
+    if (currentPageKey === key) {
+      setCurrentPageKey("home");
+    }
+    toast.success(`Page "${key}" deleted`);
+  };
+
   if (!portfolioId) {
     return (
       <div className="flex items-center justify-center h-96 text-muted-foreground">
@@ -245,6 +314,39 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
           {/* Toolbar */}
           <div className="flex items-center justify-between mb-4 p-3 bg-card border rounded-lg">
             <div className="flex items-center gap-2">
+              {/* Page Selector */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <FileText className="w-4 h-4" />
+                    <span className="capitalize">{currentPageKey.replace(/-/g, ' ')}</span>
+                    <ChevronDown className="w-3 h-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-card border z-50">
+                  {pages.map((key) => (
+                    <DropdownMenuItem
+                      key={key}
+                      className="flex items-center justify-between gap-4 cursor-pointer"
+                      onClick={() => { setCurrentPageKey(key); setSelectedBlockId(null); }}
+                    >
+                      <span className="capitalize">{key.replace(/-/g, ' ')}</span>
+                      {key !== "home" && (
+                        <Trash2
+                          className="w-3 h-3 text-destructive shrink-0"
+                          onClick={(e) => { e.stopPropagation(); handleDeletePage(key); }}
+                        />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setShowNewPageDialog(true)} className="cursor-pointer">
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Page
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <Button
                 variant="outline"
                 size="sm"
@@ -351,6 +453,27 @@ export const PageBuilder = ({ portfolioId, pageKey = "home" }: PageBuilderProps)
           onClose={() => setSelectedBlockId(null)}
         />
       </div>
+
+      {/* New Page Dialog */}
+      <Dialog open={showNewPageDialog} onOpenChange={setShowNewPageDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Page</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Input
+              placeholder="Page name (e.g., About, Services)"
+              value={newPageName}
+              onChange={(e) => setNewPageName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleCreatePage()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowNewPageDialog(false)}>Cancel</Button>
+            <Button onClick={handleCreatePage} disabled={!newPageName.trim()}>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
