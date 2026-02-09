@@ -11,6 +11,10 @@ import { FeaturesBlock } from "./blocks/FeaturesBlock";
 import { TestimonialBlock } from "./blocks/TestimonialBlock";
 import { StatsBlock } from "./blocks/StatsBlock";
 import { GalleryBlock } from "./blocks/GalleryBlock";
+import { VideoEmbedBlock } from "./blocks/VideoEmbedBlock";
+import { AccordionBlock } from "./blocks/AccordionBlock";
+import { PricingTableBlock } from "./blocks/PricingTableBlock";
+import { ContactFormBlock } from "./blocks/ContactFormBlock";
 
 interface BlockRendererProps {
   type: BlockType;
@@ -44,6 +48,14 @@ export const BlockRenderer = ({ type, data, isEditing }: BlockRendererProps) => 
       return <StatsBlock data={data as any} isEditing={isEditing} />;
     case 'gallery':
       return <GalleryBlock data={data as any} isEditing={isEditing} />;
+    case 'video-embed':
+      return <VideoEmbedBlock data={data as any} isEditing={isEditing} />;
+    case 'accordion':
+      return <AccordionBlock data={data as any} isEditing={isEditing} />;
+    case 'pricing-table':
+      return <PricingTableBlock data={data as any} isEditing={isEditing} />;
+    case 'contact-form':
+      return <ContactFormBlock data={data as any} isEditing={isEditing} />;
     default:
       return <div className="p-4 bg-destructive/10 text-destructive">Unknown block type: {type}</div>;
   }

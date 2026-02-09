@@ -1,7 +1,8 @@
 import { useDraggable } from "@dnd-kit/core";
 import { 
   Type, AlignLeft, Image, Square, Minus, Layout, 
-  Grid3X3, Megaphone, LayoutGrid, Quote, BarChart3, SeparatorHorizontal 
+  Grid3X3, Megaphone, LayoutGrid, Quote, BarChart3, SeparatorHorizontal,
+  Play, ChevronDown, DollarSign, Mail
 } from "lucide-react";
 import { BLOCK_CONFIGS, BlockType } from "./types";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,10 @@ const iconMap: Record<string, React.ElementType> = {
   Quote,
   BarChart3,
   SeparatorHorizontal,
+  Play,
+  ChevronDown,
+  DollarSign,
+  Mail,
 };
 
 interface DraggableBlockProps {

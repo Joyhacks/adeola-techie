@@ -10,7 +10,11 @@ export type BlockType =
   | 'features'
   | 'testimonial'
   | 'stats'
-  | 'divider';
+  | 'divider'
+  | 'video-embed'
+  | 'accordion'
+  | 'pricing-table'
+  | 'contact-form';
 
 export interface HeadingBlockData {
   text: string;
@@ -98,6 +102,36 @@ export interface DividerBlockData {
   margin: string;
 }
 
+export interface VideoEmbedBlockData {
+  url: string;
+  aspectRatio: '16:9' | '4:3' | '1:1';
+}
+
+export interface AccordionBlockData {
+  items: Array<{ title: string; content: string }>;
+}
+
+export interface PricingPlan {
+  name: string;
+  price: string;
+  period?: string;
+  features: string[];
+  buttonText?: string;
+  buttonUrl?: string;
+  highlighted?: boolean;
+}
+
+export interface PricingTableBlockData {
+  plans: PricingPlan[];
+}
+
+export interface ContactFormBlockData {
+  title?: string;
+  description?: string;
+  fields: string[];
+  submitText: string;
+}
+
 export type BlockData = 
   | HeadingBlockData
   | TextBlockData
@@ -110,7 +144,11 @@ export type BlockData =
   | FeaturesBlockData
   | TestimonialBlockData
   | StatsBlockData
-  | DividerBlockData;
+  | DividerBlockData
+  | VideoEmbedBlockData
+  | AccordionBlockData
+  | PricingTableBlockData
+  | ContactFormBlockData;
 
 export interface PageBlock {
   id: string;
@@ -226,5 +264,29 @@ export const BLOCK_CONFIGS: BlockConfig[] = [
     label: 'Divider',
     icon: 'SeparatorHorizontal',
     defaultData: { style: 'solid', margin: '2rem' } as DividerBlockData,
+  },
+  {
+    type: 'video-embed',
+    label: 'Video Embed',
+    icon: 'Play',
+    defaultData: { url: '', aspectRatio: '16:9' } as VideoEmbedBlockData,
+  },
+  {
+    type: 'accordion',
+    label: 'Accordion',
+    icon: 'ChevronDown',
+    defaultData: { items: [{ title: 'Question 1', content: 'Answer here...' }, { title: 'Question 2', content: 'Answer here...' }] } as AccordionBlockData,
+  },
+  {
+    type: 'pricing-table',
+    label: 'Pricing Table',
+    icon: 'DollarSign',
+    defaultData: { plans: [{ name: 'Basic', price: '$9', period: 'month', features: ['Feature 1'], buttonText: 'Get Started' }, { name: 'Pro', price: '$29', period: 'month', features: ['Feature 1', 'Feature 2'], highlighted: true, buttonText: 'Get Started' }] } as PricingTableBlockData,
+  },
+  {
+    type: 'contact-form',
+    label: 'Contact Form',
+    icon: 'Mail',
+    defaultData: { title: 'Get in Touch', description: 'We\'d love to hear from you', fields: ['name', 'email', 'message'], submitText: 'Send Message' } as ContactFormBlockData,
   },
 ];
