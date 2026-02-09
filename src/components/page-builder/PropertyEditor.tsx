@@ -541,6 +541,189 @@ export const PropertyEditor = ({ block, onUpdate, onClose }: PropertyEditorProps
             </div>
           </>
         )}
+
+        {/* Video Embed Block */}
+        {block.block_type === 'video-embed' && (
+          <>
+            <div className="space-y-2">
+              <Label>Video URL</Label>
+              <Input
+                value={(data as any).url || ''}
+                onChange={(e) => updateField('url', e.target.value)}
+                placeholder="YouTube or Vimeo URL"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Aspect Ratio</Label>
+              <Select value={(data as any).aspectRatio || '16:9'} onValueChange={(v) => updateField('aspectRatio', v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="16:9">16:9</SelectItem>
+                  <SelectItem value="4:3">4:3</SelectItem>
+                  <SelectItem value="1:1">1:1</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </>
+        )}
+
+        {/* Accordion Block */}
+        {block.block_type === 'accordion' && (
+          <div className="space-y-4">
+            <Label>Items</Label>
+            {((data as any).items || []).map((item: any, index: number) => (
+              <div key={index} className="space-y-2 p-3 border rounded-lg">
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Item {index + 1}</span>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => {
+                    const items = (data as any).items.filter((_: any, i: number) => i !== index);
+                    updateField('items', items);
+                  }}>
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+                <Input
+                  placeholder="Title"
+                  value={item.title || ''}
+                  onChange={(e) => {
+                    const items = [...(data as any).items];
+                    items[index] = { ...items[index], title: e.target.value };
+                    updateField('items', items);
+                  }}
+                />
+                <Textarea
+                  placeholder="Content"
+                  value={item.content || ''}
+                  rows={2}
+                  onChange={(e) => {
+                    const items = [...(data as any).items];
+                    items[index] = { ...items[index], content: e.target.value };
+                    updateField('items', items);
+                  }}
+                />
+              </div>
+            ))}
+            <Button variant="outline" size="sm" onClick={() => {
+              const items = [...((data as any).items || []), { title: '', content: '' }];
+              updateField('items', items);
+            }}>
+              <Plus className="w-4 h-4 mr-2" /> Add Item
+            </Button>
+          </div>
+        )}
+
+        {/* Pricing Table Block */}
+        {block.block_type === 'pricing-table' && (
+          <div className="space-y-4">
+            <Label>Plans</Label>
+            {((data as any).plans || []).map((plan: any, index: number) => (
+              <div key={index} className="space-y-2 p-3 border rounded-lg">
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Plan {index + 1}</span>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => {
+                    const plans = (data as any).plans.filter((_: any, i: number) => i !== index);
+                    updateField('plans', plans);
+                  }}>
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+                <Input placeholder="Plan name" value={plan.name || ''} onChange={(e) => {
+                  const plans = [...(data as any).plans];
+                  plans[index] = { ...plans[index], name: e.target.value };
+                  updateField('plans', plans);
+                }} />
+                <div className="flex gap-2">
+                  <Input placeholder="Price" value={plan.price || ''} onChange={(e) => {
+                    const plans = [...(data as any).plans];
+                    plans[index] = { ...plans[index], price: e.target.value };
+                    updateField('plans', plans);
+                  }} />
+                  <Input placeholder="Period" value={plan.period || ''} onChange={(e) => {
+                    const plans = [...(data as any).plans];
+                    plans[index] = { ...plans[index], period: e.target.value };
+                    updateField('plans', plans);
+                  }} />
+                </div>
+                <Input placeholder="Button text" value={plan.buttonText || ''} onChange={(e) => {
+                  const plans = [...(data as any).plans];
+                  plans[index] = { ...plans[index], buttonText: e.target.value };
+                  updateField('plans', plans);
+                }} />
+                <Input placeholder="Button URL" value={plan.buttonUrl || ''} onChange={(e) => {
+                  const plans = [...(data as any).plans];
+                  plans[index] = { ...plans[index], buttonUrl: e.target.value };
+                  updateField('plans', plans);
+                }} />
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" checked={plan.highlighted || false} onChange={(e) => {
+                    const plans = [...(data as any).plans];
+                    plans[index] = { ...plans[index], highlighted: e.target.checked };
+                    updateField('plans', plans);
+                  }} />
+                  <span className="text-sm">Highlighted</span>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">Features (one per line)</span>
+                  <Textarea
+                    value={(plan.features || []).join('\n')}
+                    rows={3}
+                    onChange={(e) => {
+                      const plans = [...(data as any).plans];
+                      plans[index] = { ...plans[index], features: e.target.value.split('\n') };
+                      updateField('plans', plans);
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+            <Button variant="outline" size="sm" onClick={() => {
+              const plans = [...((data as any).plans || []), { name: '', price: '', features: [], buttonText: 'Get Started' }];
+              updateField('plans', plans);
+            }}>
+              <Plus className="w-4 h-4 mr-2" /> Add Plan
+            </Button>
+          </div>
+        )}
+
+        {/* Contact Form Block */}
+        {block.block_type === 'contact-form' && (
+          <>
+            <div className="space-y-2">
+              <Label>Title</Label>
+              <Input value={(data as any).title || ''} onChange={(e) => updateField('title', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea value={(data as any).description || ''} onChange={(e) => updateField('description', e.target.value)} rows={2} />
+            </div>
+            <div className="space-y-2">
+              <Label>Submit Button Text</Label>
+              <Input value={(data as any).submitText || 'Send Message'} onChange={(e) => updateField('submitText', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Fields</Label>
+              {['name', 'email', 'phone', 'subject', 'message'].map((field) => (
+                <div key={field} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={((data as any).fields || []).includes(field)}
+                    onChange={(e) => {
+                      const fields = [...((data as any).fields || [])];
+                      if (e.target.checked) {
+                        fields.push(field);
+                      } else {
+                        const idx = fields.indexOf(field);
+                        if (idx >= 0) fields.splice(idx, 1);
+                      }
+                      updateField('fields', fields);
+                    }}
+                  />
+                  <span className="text-sm capitalize">{field}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
