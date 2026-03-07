@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Calendar, Coffee, Rocket, Github, Linkedin, Twitter, Instagram } from "lucide-react";
+import { MapPin, Calendar, Coffee, Rocket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const highlights = [
@@ -20,10 +20,6 @@ interface ProfileData {
   profile_name: string;
   profile_title: string;
   profile_bio: string;
-  social_github: string | null;
-  social_linkedin: string | null;
-  social_twitter: string | null;
-  social_instagram: string | null;
 }
 
 const defaultProfile: ProfileData = {
@@ -31,10 +27,6 @@ const defaultProfile: ProfileData = {
   profile_name: "Ilori Adeola Joy",
   profile_title: "Full-Stack Developer",
   profile_bio: "A passionate full-stack developer and designer with over 5 years of experience crafting digital experiences that make a difference.",
-  social_github: null,
-  social_linkedin: null,
-  social_twitter: null,
-  social_instagram: null,
 };
 
 export const AboutSection = () => {
@@ -45,7 +37,6 @@ export const AboutSection = () => {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value");
-      
       if (data) {
         const settings: Partial<ProfileData> = {};
         data.forEach((item) => {
@@ -57,22 +48,13 @@ export const AboutSection = () => {
     fetchProfile();
   }, []);
 
-  const socialLinks = [
-    { url: profile.social_github, icon: Github, label: "GitHub" },
-    { url: profile.social_linkedin, icon: Linkedin, label: "LinkedIn" },
-    { url: profile.social_twitter, icon: Twitter, label: "Twitter" },
-    { url: profile.social_instagram, icon: Instagram, label: "Instagram" },
-  ].filter(link => link.url);
-
   return (
     <section id="about" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
-      {/* Background elements */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl pointer-events-none" />
       
       <div className="max-w-6xl mx-auto relative">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left: Image/Visual */}
+          {/* Left: Image */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -81,21 +63,13 @@ export const AboutSection = () => {
             className="relative"
           >
             <div className="aspect-square max-w-md mx-auto lg:mx-0 relative">
-              {/* Decorative border */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 transform rotate-3" />
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 transform -rotate-3" />
-              
-              {/* Profile image */}
-              <div className="relative rounded-2xl bg-card border border-border overflow-hidden aspect-square flex items-center justify-center">
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 transform rotate-3" />
+              <div className="relative rounded-3xl bg-card border border-border/50 overflow-hidden aspect-square flex items-center justify-center">
                 {profile.headshot_url ? (
-                  <img
-                    src={profile.headshot_url}
-                    alt={profile.profile_name}
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={profile.headshot_url} alt={profile.profile_name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="text-center p-8">
-                    <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-accent mb-6 flex items-center justify-center">
+                    <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-primary/50 mb-6 flex items-center justify-center">
                       <span className="text-5xl font-bold text-primary-foreground">
                         {profile.profile_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                       </span>
@@ -107,7 +81,6 @@ export const AboutSection = () => {
               </div>
             </div>
 
-            {/* Floating highlights */}
             <div className="hidden lg:flex flex-wrap gap-3 mt-6 justify-center lg:justify-start">
               {highlights.map((item, index) => (
                 <motion.div
@@ -148,33 +121,9 @@ export const AboutSection = () => {
               </p>
               <p>
                 My journey in tech started with a curiosity for how things work and evolved into a deep love 
-                for creating elegant solutions to complex problems. I believe great software isn't just about 
-                code — it's about understanding people and building products that genuinely help them.
-              </p>
-              <p>
-                When I'm not coding, you'll find me exploring new technologies, contributing to open-source 
-                projects, or mentoring aspiring developers. I'm always excited to take on new challenges and 
-                bring fresh ideas to life.
+                for creating elegant solutions to complex problems.
               </p>
             </div>
-
-            {/* Social Links */}
-            {socialLinks.length > 0 && (
-              <div className="flex gap-3">
-                {socialLinks.map((link, index) => (
-                  <a
-                    key={index}
-                    href={link.url!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-full bg-secondary hover:bg-primary/10 hover:text-primary transition-colors"
-                    aria-label={link.label}
-                  >
-                    <link.icon className="w-5 h-5" />
-                  </a>
-                ))}
-              </div>
-            )}
 
             {/* Skills */}
             <div>
@@ -185,7 +134,7 @@ export const AboutSection = () => {
                 {skills.map((skill, index) => (
                   <span
                     key={index}
-                    className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors cursor-default"
+                    className="px-4 py-2 bg-secondary text-secondary-foreground rounded-xl text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors cursor-default"
                   >
                     {skill}
                   </span>
@@ -193,11 +142,10 @@ export const AboutSection = () => {
               </div>
             </div>
 
-            {/* CTA */}
             <div className="flex flex-wrap gap-4 pt-4">
               <a
                 href="#contact"
-                className="px-6 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
+                className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
               >
                 Get in Touch
               </a>
@@ -206,10 +154,7 @@ export const AboutSection = () => {
             {/* Mobile highlights */}
             <div className="flex lg:hidden flex-wrap gap-3 pt-4">
               {highlights.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-card/80 backdrop-blur-sm rounded-full border border-border/50 text-sm"
-                >
+                <div key={index} className="flex items-center gap-2 px-3 py-1.5 bg-card/80 backdrop-blur-sm rounded-full border border-border/50 text-sm">
                   <item.icon className="w-4 h-4 text-primary" />
                   <span>{item.label}</span>
                 </div>
