@@ -1,13 +1,9 @@
 import { motion } from "framer-motion";
 import { ArrowRight, MessageSquare, Sparkles } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const TestimonialsSection = () => {
   return (
     <section id="testimonials" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-primary/5 pointer-events-none" />
-      
       <div className="max-w-5xl mx-auto relative">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -16,13 +12,11 @@ export const TestimonialsSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          {/* Badge */}
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
             <Sparkles className="w-4 h-4" />
             Open to New Projects
           </span>
 
-          {/* Main heading */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             Let's Build Something{" "}
             <span className="gradient-text">Amazing Together</span>
@@ -34,7 +28,6 @@ export const TestimonialsSection = () => {
           </p>
         </motion.div>
 
-        {/* Feature cards */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -42,48 +35,30 @@ export const TestimonialsSection = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="grid md:grid-cols-3 gap-6 mb-12"
         >
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300">
-            <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <MessageSquare className="w-6 h-6 text-primary" />
+          {[
+            { icon: MessageSquare, title: "Free Consultation", desc: "Let's discuss your project requirements and goals at no cost" },
+            { icon: null, title: "Quick Response", desc: "I typically respond within 24 hours to all inquiries", svgPath: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
+            { icon: null, title: "Quality Guaranteed", desc: "Committed to delivering work that exceeds expectations", svgPath: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+          ].map((item, i) => (
+            <div
+              key={i}
+              className="p-6 rounded-2xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300 text-center"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                {item.icon ? (
+                  <item.icon className="w-6 h-6 text-primary" />
+                ) : (
+                  <svg className="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d={item.svgPath} />
+                  </svg>
+                )}
               </div>
-              <h3 className="font-semibold mb-2">Free Consultation</h3>
-              <p className="text-sm text-muted-foreground">
-                Let's discuss your project requirements and goals at no cost
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300">
-            <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold mb-2">Quick Response</h3>
-              <p className="text-sm text-muted-foreground">
-                I typically respond within 24 hours to all inquiries
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300">
-            <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold mb-2">Quality Guaranteed</h3>
-              <p className="text-sm text-muted-foreground">
-                Committed to delivering work that exceeds expectations
-              </p>
-            </CardContent>
-          </Card>
+              <h3 className="font-semibold mb-2">{item.title}</h3>
+              <p className="text-sm text-muted-foreground">{item.desc}</p>
+            </div>
+          ))}
         </motion.div>
 
-        {/* CTA Button */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -93,12 +68,11 @@ export const TestimonialsSection = () => {
         >
           <a
             href="#contact"
-            className="group inline-flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-primary/90 transition-all duration-300 hover:shadow-lg hover:shadow-primary/25"
+            className="group inline-flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-xl font-semibold text-lg hover:bg-primary/90 transition-all duration-300 shadow-lg shadow-primary/20"
           >
             Start Your Project
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </a>
-          
           <p className="mt-4 text-sm text-muted-foreground">
             No commitment required • Just a friendly chat
           </p>

@@ -13,15 +13,12 @@ import { FooterSection } from "@/components/FooterSection";
 import { PageTransition } from "@/components/PageTransition";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollProgress } from "@/components/ScrollProgress";
-import { Scene3D } from "@/components/Scene3D";
 
 const Index = () => {
   return (
     <PageTransition>
       <div className="min-h-screen relative">
-        <Scene3D />
         <ScrollProgress />
-        <div className="tech-vibes" aria-hidden="true" />
         <Navigation />
         <HeroSection />
         <ScrollReveal>
