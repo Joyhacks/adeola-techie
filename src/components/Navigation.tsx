@@ -2,12 +2,23 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Home, FolderOpen, Wrench, BarChart3, PenTool, Mail, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+const navItems = [
+  { icon: Home, label: "Home", action: "home" },
+  { icon: FolderOpen, label: "Work", action: "work" },
+  { icon: Wrench, label: "Services", action: "services" },
+  { icon: BarChart3, label: "Skills", action: "skills" },
+  { icon: PenTool, label: "About", action: "about" },
+  { icon: Mail, label: "Contact", action: "contact" },
+];
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
@@ -15,134 +26,143 @@ export const Navigation = () => {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
+      
+      // Detect active section
+      const sections = ["contact", "skills", "services", "work", "about"];
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 300) {
+            setActiveSection(id);
+            return;
+          }
+        }
+      }
+      setActiveSection("home");
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    element?.scrollIntoView({ behavior: "smooth" });
+  const handleNav = (action: string) => {
+    if (action === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (action === "about") {
+      navigate("/");
+      setTimeout(() => {
+        const el = document.getElementById("about");
+        el?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } else {
+      const el = document.getElementById(action);
+      el?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border" : ""
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link to="/" className="hover:opacity-80 transition-opacity">
-            <img src="/favicon.png" alt="Ilori Adeola Joy" className="w-10 h-10 rounded-full" />
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden md:flex items-center gap-8">
-              <button
-                onClick={() => {
-                  navigate("/");
-                  setTimeout(() => scrollToSection("work"), 100);
-                }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Work
-              </button>
-              <Link
-                to="/about"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                About
-              </Link>
-              <button
-                onClick={() => {
-                  navigate("/");
-                  setTimeout(() => scrollToSection("contact"), 100);
-                }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Contact
-              </button>
-            </div>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="h-9 w-9"
-            >
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">Toggle theme</span>
-            </Button>
+    <>
+      {/* Desktop: Centered floating icon nav */}
+      <motion.nav
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden md:block"
+      >
+        <TooltipProvider delayDuration={0}>
+          <div className="flex items-center gap-1 px-2 py-2 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg shadow-primary/5">
+            {navItems.map((item) => (
+              <Tooltip key={item.action}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => handleNav(item.action)}
+                    className={`relative p-3 rounded-xl transition-all duration-300 ${
+                      activeSection === item.action
+                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="text-xs">
+                  {item.label}
+                </TooltipContent>
+              </Tooltip>
+            ))}
+            
+            <div className="w-px h-6 bg-border mx-1" />
+            
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className="p-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-300"
+                >
+                  <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                  <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs">
+                Toggle theme
+              </TooltipContent>
+            </Tooltip>
           </div>
+        </TooltipProvider>
+      </motion.nav>
 
-          {/* Mobile menu */}
-          <Drawer open={isOpen} onOpenChange={setIsOpen}>
-            <DrawerTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
+      {/* Mobile nav */}
+      <nav className="fixed top-0 left-0 right-0 z-50 md:hidden">
+        <div className={`transition-all duration-300 ${isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border" : ""}`}>
+          <div className="flex items-center justify-between h-14 px-4">
+            <Link to="/" className="hover:opacity-80 transition-opacity">
+              <img src="/favicon.png" alt="Ilori Adeola Joy" className="w-8 h-8 rounded-full" />
+            </Link>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="h-8 w-8"
+              >
+                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               </Button>
-            </DrawerTrigger>
-            <DrawerContent className="h-[70vh]">
-              <div className="flex justify-end p-4">
-                <DrawerClose asChild>
-                  <Button variant="ghost" size="icon">
-                    <X className="h-5 w-5" />
+              <Drawer open={isOpen} onOpenChange={setIsOpen}>
+                <DrawerTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Menu className="h-5 w-5" />
                   </Button>
-                </DrawerClose>
-              </div>
-              <nav className="flex flex-col gap-6 p-6">
-                <AnimatePresence>
-                  {isOpen && (
-                    <>
-                      <motion.button
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
+                </DrawerTrigger>
+                <DrawerContent className="h-[60vh]">
+                  <div className="flex justify-end p-4">
+                    <DrawerClose asChild>
+                      <Button variant="ghost" size="icon">
+                        <X className="h-5 w-5" />
+                      </Button>
+                    </DrawerClose>
+                  </div>
+                  <nav className="flex flex-col gap-4 p-6">
+                    {navItems.map((item) => (
+                      <button
+                        key={item.action}
                         onClick={() => {
                           setIsOpen(false);
-                          navigate("/");
-                          setTimeout(() => scrollToSection("work"), 100);
+                          handleNav(item.action);
                         }}
-                        className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left"
+                        className="flex items-center gap-4 text-xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left py-2"
                       >
-                        Work
-                      </motion.button>
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 }}
-                      >
-                        <Link
-                          to="/about"
-                          onClick={() => setIsOpen(false)}
-                          className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          About
-                        </Link>
-                      </motion.div>
-                      <motion.button
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        onClick={() => {
-                          setIsOpen(false);
-                          navigate("/");
-                          setTimeout(() => scrollToSection("contact"), 100);
-                        }}
-                        className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left"
-                      >
-                        Contact
-                      </motion.button>
-                    </>
-                  )}
-                </AnimatePresence>
-              </nav>
-            </DrawerContent>
-          </Drawer>
+                        <item.icon className="w-5 h-5 text-primary" />
+                        {item.label}
+                      </button>
+                    ))}
+                  </nav>
+                </DrawerContent>
+              </Drawer>
+            </div>
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 };
