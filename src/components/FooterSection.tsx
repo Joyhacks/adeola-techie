@@ -51,19 +51,19 @@ export const FooterSection = () => {
 
   return (
     <footer className="relative border-t border-border/50 bg-card/30 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid md:grid-cols-3 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10">
           {/* Brand */}
           <div>
             <Link to="/" className="flex items-center gap-3 mb-4">
               <img src="/favicon.png" alt="Ilori Adeola Joy" className="w-8 h-8 rounded-full" />
               <span className="text-lg font-semibold">Ilori Adeola Joy</span>
             </Link>
-            <p className="text-muted-foreground text-sm mb-4">
+            <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
               Full-stack developer and designer crafting exceptional digital experiences.
             </p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-4 h-4 flex-shrink-0" />
               <span>Lagos, Nigeria</span>
             </div>
           </div>
@@ -86,8 +86,8 @@ export const FooterSection = () => {
           <div>
             <h4 className="font-semibold mb-4">Contact</h4>
             <a href="mailto:adeolajoyilori@gmail.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-3">
-              <Mail className="w-4 h-4" />
-              adeolajoyilori@gmail.com
+              <Mail className="w-4 h-4 flex-shrink-0" />
+              <span className="break-all">adeolajoyilori@gmail.com</span>
             </a>
             {socialIcons.length > 0 && (
               <div className="flex items-center gap-2 mt-4">
@@ -110,19 +110,19 @@ export const FooterSection = () => {
       </div>
 
       <div className="border-t border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
               © {new Date().getFullYear()} Ilori Adeola Joy. All rights reserved.
             </p>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="text-muted-foreground hover:text-primary"
+              className="text-muted-foreground hover:text-primary text-xs sm:text-sm"
             >
               Back to Top
-              <ArrowUp className="w-4 h-4 ml-2" />
+              <ArrowUp className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2" />
             </Button>
           </div>
         </div>

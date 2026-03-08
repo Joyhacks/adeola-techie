@@ -27,7 +27,6 @@ export const Navigation = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
       
-      // Detect active section
       const sections = ["contact", "skills", "services", "work", "about"];
       for (const id of sections) {
         const el = document.getElementById(id);
@@ -97,10 +96,13 @@ export const Navigation = () => {
               <TooltipTrigger asChild>
                 <button
                   onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  className="p-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-300"
+                  className="relative p-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-300"
                 >
-                  <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                  <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4" />
+                  ) : (
+                    <Moon className="h-4 w-4" />
+                  )}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs">
@@ -113,28 +115,31 @@ export const Navigation = () => {
 
       {/* Mobile nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 md:hidden">
-        <div className={`transition-all duration-300 ${isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border" : ""}`}>
+        <div className={`transition-all duration-300 ${isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border" : "bg-background/60 backdrop-blur-sm"}`}>
           <div className="flex items-center justify-between h-14 px-4">
             <Link to="/" className="hover:opacity-80 transition-opacity">
               <img src="/favicon.png" alt="Ilori Adeola Joy" className="w-8 h-8 rounded-full" />
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="h-8 w-8"
+                className="h-9 w-9"
               >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                {theme === "dark" ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
               </Button>
               <Drawer open={isOpen} onOpenChange={setIsOpen}>
                 <DrawerTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <Button variant="ghost" size="icon" className="h-9 w-9">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </DrawerTrigger>
-                <DrawerContent className="h-[60vh]">
+                <DrawerContent className="h-[55vh]">
                   <div className="flex justify-end p-4">
                     <DrawerClose asChild>
                       <Button variant="ghost" size="icon">
@@ -142,7 +147,7 @@ export const Navigation = () => {
                       </Button>
                     </DrawerClose>
                   </div>
-                  <nav className="flex flex-col gap-4 p-6">
+                  <nav className="flex flex-col gap-2 px-6 pb-6">
                     {navItems.map((item) => (
                       <button
                         key={item.action}
@@ -150,9 +155,13 @@ export const Navigation = () => {
                           setIsOpen(false);
                           handleNav(item.action);
                         }}
-                        className="flex items-center gap-4 text-xl font-medium text-muted-foreground hover:text-foreground transition-colors text-left py-2"
+                        className={`flex items-center gap-4 text-lg font-medium transition-colors text-left py-3 px-4 rounded-xl ${
+                          activeSection === item.action
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                        }`}
                       >
-                        <item.icon className="w-5 h-5 text-primary" />
+                        <item.icon className="w-5 h-5" />
                         {item.label}
                       </button>
                     ))}
