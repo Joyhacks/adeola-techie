@@ -31,7 +31,17 @@ export function ThemeProvider({ children, defaultTheme = "dark" }: { children: R
   const setTheme = React.useCallback((t: Theme) => {
     setThemeState(t);
     try { localStorage.setItem("theme", t); } catch {}
-    applyTheme(t);
+    // Add transitioning class for smooth CSS transitions
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.add("theme-transitioning");
+      applyTheme(t);
+      // Remove after transition completes
+      setTimeout(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+      }, 550);
+    } else {
+      applyTheme(t);
+    }
   }, []);
 
   React.useEffect(() => {
