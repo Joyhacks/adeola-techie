@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { useCallback } from "react";
 import { Code2, Palette, Smartphone, Zap, Database, GitBranch } from "lucide-react";
 
 const services = [
