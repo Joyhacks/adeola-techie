@@ -51,7 +51,7 @@ export const FooterSection = () => {
 
   return (
     <footer className="relative border-t border-border/50 bg-card/30 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10">
           {/* Brand */}
           <div>
@@ -110,7 +110,7 @@ export const FooterSection = () => {
       </div>
 
       <div className="border-t border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
             <p className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
               © {new Date().getFullYear()} Ilori Adeola Joy. All rights reserved.
