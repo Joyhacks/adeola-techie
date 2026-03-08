@@ -9,7 +9,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import { StaggerContainer, StaggerItem } from "@/components/StaggerContainer";
 import { ProjectModal } from "@/components/ProjectModal";
 import { trackProjectView, trackProjectClick } from "@/lib/analytics";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { useCallback } from "react";
 
 type Project = Tables<"projects">;
 
