@@ -21,13 +21,13 @@ export const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-24 px-4 sm:px-6">
+    <section id="contact" className="py-20 md:py-32 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-12 sm:mb-16"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
             Get in Touch
@@ -35,18 +35,18 @@ export const ContactSection = () => {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
             Let's Work <span className="gradient-text">Together</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+          <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
             Have a project in mind? I'd love to hear about it.
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               <Input
                 placeholder="Your Name"
                 value={formData.name}
@@ -67,7 +67,7 @@ export const ContactSection = () => {
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 required
-                rows={6}
+                rows={5}
                 className="bg-card/60 border-border/50 rounded-xl resize-none"
               />
               <Button
@@ -85,17 +85,17 @@ export const ContactSection = () => {
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="space-y-8"
+            className="space-y-6 sm:space-y-8"
           >
             <div>
-              <h3 className="text-2xl font-bold mb-4">Connect With Me</h3>
-              <p className="text-muted-foreground mb-6">
+              <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Connect With Me</h3>
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Feel free to reach out through any of these platforms. I'm always open to discussing 
                 new projects, creative ideas, or opportunities.
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {[
                 { icon: Mail, label: "adeolajoyilori@gmail.com", href: "mailto:adeolajoyilori@gmail.com" },
                 { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/ilori-adeola-joy" },
@@ -112,7 +112,7 @@ export const ContactSection = () => {
                   <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                     <item.icon className="w-4 h-4" />
                   </div>
-                  {item.label}
+                  <span className="text-sm sm:text-base">{item.label}</span>
                 </a>
               ))}
             </div>
