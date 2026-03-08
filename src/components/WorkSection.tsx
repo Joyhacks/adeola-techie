@@ -43,7 +43,7 @@ const TiltProjectCard = ({ project, onClick }: { project: Project; onClick: () =
     >
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:via-transparent group-hover:to-primary/5 transition-all duration-500 pointer-events-none z-10" />
       {project.screenshot_url && (
-        <div className="relative h-40 sm:h-48 overflow-hidden">
+        <div className="relative h-36 sm:h-44 md:h-48 overflow-hidden">
           <img
             src={project.screenshot_url}
             alt={project.title}
