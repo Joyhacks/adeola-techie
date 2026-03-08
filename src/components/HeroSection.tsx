@@ -77,6 +77,30 @@ export const HeroSection = () => {
       <motion.div style={{ y: contentY, opacity }} className="max-w-7xl mx-auto w-full relative z-10">
         <div className="flex flex-col lg:grid lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] gap-8 lg:gap-12 xl:gap-16 items-center">
           
+          {/* Compact mobile profile — visible below lg */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex lg:hidden items-center gap-3 mb-2"
+          >
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-secondary flex-shrink-0">
+              {profile.headshot_url ? (
+                <img src={profile.headshot_url} alt={profile.profile_name} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                  <span className="text-sm font-bold text-primary">
+                    {profile.profile_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="font-semibold text-sm">{profile.profile_name}</p>
+              <p className="text-xs text-muted-foreground">{profile.profile_title}</p>
+            </div>
+          </motion.div>
+
           {/* Profile Card — hidden on mobile, shown on lg+ */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
