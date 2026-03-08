@@ -202,7 +202,7 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
 
 export const SkillsSection = () => {
   return (
-    <section id="skills" className="py-16 sm:py-20 md:py-24 px-4 sm:px-6">
+    <section id="skills" className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
