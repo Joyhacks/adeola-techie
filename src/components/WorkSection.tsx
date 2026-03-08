@@ -9,6 +9,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { StaggerContainer, StaggerItem } from "@/components/StaggerContainer";
 import { ProjectModal } from "@/components/ProjectModal";
 import { trackProjectView, trackProjectClick } from "@/lib/analytics";
+import { motion } from "framer-motion";
 
 type Project = Tables<"projects">;
 
@@ -26,7 +27,6 @@ export const WorkSection = () => {
   useEffect(() => {
     loadProjects();
 
-    // Set up intersection observer for view tracking
     observerRef.current = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -39,7 +39,7 @@ export const WorkSection = () => {
           }
         });
       },
-      { threshold: 0.5 } // Track when 50% of the card is visible
+      { threshold: 0.5 }
     );
 
     return () => {
@@ -63,7 +63,6 @@ export const WorkSection = () => {
     }
   };
 
-  // Extract unique categories and technologies
   const categories = useMemo(() => {
     const cats = new Set<string>();
     projects.forEach((p) => {
@@ -80,20 +79,16 @@ export const WorkSection = () => {
     return Array.from(techs).sort();
   }, [projects]);
 
-  // Filter projects based on search, category, and technologies
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
-      // Search filter
       const matchesSearch =
         searchQuery === "" ||
         project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         project.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
-      // Category filter
       const matchesCategory =
         selectedCategory === "All" || project.category === selectedCategory;
 
-      // Technology filter
       const matchesTechnologies =
         selectedTechnologies.length === 0 ||
         selectedTechnologies.every((tech) =>
@@ -127,37 +122,45 @@ export const WorkSection = () => {
     setIsModalOpen(true);
   };
 
-  // Track views when cards are rendered
   useEffect(() => {
     if (observerRef.current && filteredProjects.length > 0) {
-      // Observe all project cards
       const cards = document.querySelectorAll("[data-project-card]");
       cards.forEach((card) => observerRef.current?.observe(card));
     }
   }, [filteredProjects]);
 
   return (
-    <section id="work" className="py-24 px-4">
+    <section id="work" className="py-20 md:py-32 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Selected Work</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12 sm:mb-16"
+        >
+          <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+            Portfolio
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
+            Selected <span className="gradient-text">Work</span>
+          </h2>
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
             A collection of projects showcasing my expertise in development, design, and automation.
           </p>
-        </div>
+        </motion.div>
 
         {/* Search and Filters */}
         {!isLoading && projects.length > 0 && (
-          <div className="space-y-6 mb-12">
-            {/* Search Bar */}
-            <div className="relative max-w-md">
+          <div className="space-y-4 sm:space-y-6 mb-8 sm:mb-12">
+            <div className="relative max-w-md mx-auto sm:mx-0">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 type="text"
                 placeholder="Search projects..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10"
+                className="pl-10 pr-10 bg-card/60 border-border/50 rounded-xl h-11"
               />
               {searchQuery && (
                 <button
@@ -169,7 +172,6 @@ export const WorkSection = () => {
               )}
             </div>
 
-            {/* Category Filters */}
             <div>
               <h3 className="text-sm font-medium mb-3">Category</h3>
               <div className="flex flex-wrap gap-2">
@@ -179,6 +181,7 @@ export const WorkSection = () => {
                     variant={selectedCategory === category ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedCategory(category)}
+                    className="rounded-xl text-xs sm:text-sm"
                   >
                     {category}
                   </Button>
@@ -186,7 +189,6 @@ export const WorkSection = () => {
               </div>
             </div>
 
-            {/* Technology Filters */}
             {allTechnologies.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium mb-3">Technologies</h3>
@@ -195,7 +197,7 @@ export const WorkSection = () => {
                     <Badge
                       key={tech}
                       variant={selectedTechnologies.includes(tech) ? "default" : "outline"}
-                      className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                      className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors text-xs"
                       onClick={() => toggleTechnology(tech)}
                     >
                       {tech}
@@ -205,15 +207,14 @@ export const WorkSection = () => {
               </div>
             )}
 
-            {/* Results Count and Clear Filters */}
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Showing {filteredProjects.length} of {projects.length} projects
               </p>
               {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters}>
-                  <X className="w-4 h-4 mr-2" />
-                  Clear Filters
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs sm:text-sm">
+                  <X className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                  Clear
                 </Button>
               )}
             </div>
@@ -236,17 +237,17 @@ export const WorkSection = () => {
             </Button>
           </div>
         ) : (
-          <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredProjects.map((project) => (
               <StaggerItem key={project.id}>
                 <Card
                   data-project-card
                   data-project-id={project.id}
-                  className="group hover:border-primary/50 transition-all duration-300 bg-card/50 backdrop-blur-sm overflow-hidden h-full cursor-pointer"
+                  className="group hover:border-primary/50 transition-all duration-300 bg-card/60 backdrop-blur-sm overflow-hidden h-full cursor-pointer border-border/50 rounded-2xl"
                   onClick={() => handleProjectClick(project)}
                 >
                   {project.screenshot_url && (
-                    <div className="relative h-48 overflow-hidden">
+                    <div className="relative h-40 sm:h-48 overflow-hidden">
                       <img
                         src={project.screenshot_url}
                         alt={project.title}
@@ -255,7 +256,7 @@ export const WorkSection = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent opacity-60" />
                     </div>
                   )}
-                  <CardHeader>
+                  <CardHeader className="p-4 sm:p-6">
                     <div className="flex items-start justify-between mb-2 gap-2">
                       <div className="flex gap-2 flex-wrap">
                         {project.featured && (
@@ -280,18 +281,17 @@ export const WorkSection = () => {
                         </a>
                       )}
                     </div>
-                    <CardTitle className="text-xl group-hover:text-primary transition-colors">
+                    <CardTitle className="text-lg sm:text-xl group-hover:text-primary transition-colors">
                       {project.title}
                     </CardTitle>
                     {project.description && (
-                      <CardDescription className="text-base leading-relaxed line-clamp-2">
+                      <CardDescription className="text-sm leading-relaxed line-clamp-2">
                         {project.description}
                       </CardDescription>
                     )}
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Technologies */}
-                    <div className="flex flex-wrap gap-2">
+                  <CardContent className="space-y-3 px-4 sm:px-6 pb-4 sm:pb-6 pt-0">
+                    <div className="flex flex-wrap gap-1.5">
                       {project.technologies?.slice(0, 4).map((tag) => (
                         <Badge key={tag} variant="outline" className="text-xs">
                           {tag}
@@ -304,7 +304,6 @@ export const WorkSection = () => {
                       )}
                     </div>
 
-                    {/* Project Stats */}
                     <div className="flex items-center gap-4 text-xs text-muted-foreground">
                       {project.completion_date && (
                         <div className="flex items-center gap-1">
@@ -331,7 +330,6 @@ export const WorkSection = () => {
           </StaggerContainer>
         )}
 
-        {/* Project Details Modal */}
         <ProjectModal
           project={selectedProject}
           open={isModalOpen}
