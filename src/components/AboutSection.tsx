@@ -49,7 +49,7 @@ export const AboutSection = () => {
   }, []);
 
   return (
-    <section id="about" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
+    <section id="about" className="py-20 md:py-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
       
       <div className="max-w-6xl mx-auto relative">

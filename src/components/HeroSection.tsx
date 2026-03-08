@@ -77,6 +77,30 @@ export const HeroSection = () => {
       <motion.div style={{ y: contentY, opacity }} className="max-w-7xl mx-auto w-full relative z-10">
         <div className="flex flex-col lg:grid lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] gap-8 lg:gap-12 xl:gap-16 items-center">
           
+          {/* Compact mobile profile — visible below lg */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex lg:hidden items-center gap-3 mb-2"
+          >
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-secondary flex-shrink-0">
+              {profile.headshot_url ? (
+                <img src={profile.headshot_url} alt={profile.profile_name} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                  <span className="text-sm font-bold text-primary">
+                    {profile.profile_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="font-semibold text-sm">{profile.profile_name}</p>
+              <p className="text-xs text-muted-foreground">{profile.profile_title}</p>
+            </div>
+          </motion.div>
+
           {/* Profile Card — hidden on mobile, shown on lg+ */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -167,14 +191,14 @@ export const HeroSection = () => {
             </p>
 
             {/* Stats */}
-            <div className="flex justify-center lg:justify-start gap-6 sm:gap-10 pt-2">
+            <div className="flex justify-center lg:justify-start gap-4 sm:gap-6 md:gap-10 pt-2">
               {[
                 { value: "+5", label: ["Years of", "Experience"] },
                 { value: "+50", label: ["Projects", "Completed"] },
                 { value: "+30", label: ["Worldwide", "Clients"] },
               ].map((stat, i) => (
                 <div key={i} className="text-center lg:text-left">
-                  <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">{stat.value}</div>
+                  <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">{stat.value}</div>
                   <div className="text-[10px] sm:text-xs uppercase tracking-wider text-muted-foreground mt-1">
                     {stat.label[0]}<br />{stat.label[1]}
                   </div>

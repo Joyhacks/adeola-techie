@@ -202,7 +202,7 @@ const CircularProgress = ({ percentage, color, icon: Icon, name, index, experien
 
 export const SkillsSection = () => {
   return (
-    <section id="skills" className="py-16 sm:py-20 md:py-24 px-4 sm:px-6">
+    <section id="skills" className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -217,7 +217,7 @@ export const SkillsSection = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-8 md:gap-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 md:gap-10">
           {skills.map((skill, index) => (
             <CircularProgress
               key={skill.name}

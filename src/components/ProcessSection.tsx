@@ -10,7 +10,7 @@ const steps = [
 
 export const ProcessSection = () => {
   return (
-    <section id="process" className="py-20 md:py-32 px-4 sm:px-6 relative overflow-hidden">
+    <section id="process" className="py-20 md:py-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <div className="max-w-6xl mx-auto relative">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
