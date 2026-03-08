@@ -191,14 +191,14 @@ export const HeroSection = () => {
             </p>
 
             {/* Stats */}
-            <div className="flex justify-center lg:justify-start gap-6 sm:gap-10 pt-2">
+            <div className="flex justify-center lg:justify-start gap-4 sm:gap-6 md:gap-10 pt-2">
               {[
                 { value: "+5", label: ["Years of", "Experience"] },
                 { value: "+50", label: ["Projects", "Completed"] },
                 { value: "+30", label: ["Worldwide", "Clients"] },
               ].map((stat, i) => (
                 <div key={i} className="text-center lg:text-left">
-                  <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">{stat.value}</div>
+                  <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">{stat.value}</div>
                   <div className="text-[10px] sm:text-xs uppercase tracking-wider text-muted-foreground mt-1">
                     {stat.label[0]}<br />{stat.label[1]}
                   </div>
