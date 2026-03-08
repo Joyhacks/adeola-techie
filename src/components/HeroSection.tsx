@@ -55,9 +55,26 @@ export const HeroSection = () => {
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.3]);
+
   return (
-    <section className="min-h-[calc(100vh-4rem)] flex items-center px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto w-full relative z-10">
+    <section ref={sectionRef} className="min-h-[calc(100vh-4rem)] flex items-center px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16 relative overflow-hidden">
+      {/* Parallax background glow */}
+      <motion.div
+        style={{ y: bgY }}
+        className="absolute inset-0 pointer-events-none"
+      >
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/5 rounded-full blur-3xl" />
+      </motion.div>
+      <motion.div style={{ y: contentY, opacity }} className="max-w-7xl mx-auto w-full relative z-10">
         <div className="flex flex-col lg:grid lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] gap-8 lg:gap-12 xl:gap-16 items-center">
           
           {/* Profile Card — hidden on mobile, shown on lg+ */}
