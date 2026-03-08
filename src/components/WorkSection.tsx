@@ -9,9 +9,93 @@ import type { Tables } from "@/integrations/supabase/types";
 import { StaggerContainer, StaggerItem } from "@/components/StaggerContainer";
 import { ProjectModal } from "@/components/ProjectModal";
 import { trackProjectView, trackProjectClick } from "@/lib/analytics";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { useCallback } from "react";
 
 type Project = Tables<"projects">;
+
+const TiltProjectCard = ({ project, onClick }: { project: Project; onClick: () => void }) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [5, -5]), { stiffness: 300, damping: 30 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-5, 5]), { stiffness: 300, damping: 30 });
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  }, [x, y]);
+
+  const handleMouseLeave = useCallback(() => {
+    x.set(0);
+    y.set(0);
+  }, [x, y]);
+
+  return (
+    <motion.div
+      style={{ rotateX, rotateY, transformPerspective: 800 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      data-project-card
+      data-project-id={project.id}
+      className="group relative h-full cursor-pointer rounded-2xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 overflow-hidden"
+      onClick={onClick}
+    >
+      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:via-transparent group-hover:to-primary/5 transition-all duration-500 pointer-events-none z-10" />
+      {project.screenshot_url && (
+        <div className="relative h-40 sm:h-48 overflow-hidden">
+          <img
+            src={project.screenshot_url}
+            alt={project.title}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent opacity-60" />
+        </div>
+      )}
+      <div className="p-4 sm:p-6">
+        <div className="flex items-start justify-between mb-2 gap-2">
+          <div className="flex gap-2 flex-wrap">
+            {project.featured && <Badge variant="secondary" className="text-xs">Featured</Badge>}
+            {project.category && <Badge variant="outline" className="text-xs">{project.category}</Badge>}
+          </div>
+          {project.url && (
+            <a href={project.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+              <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+            </a>
+          )}
+        </div>
+        <h3 className="text-lg sm:text-xl font-semibold group-hover:text-primary transition-colors">{project.title}</h3>
+        {project.description && (
+          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mt-1.5">{project.description}</p>
+        )}
+      </div>
+      <div className="space-y-3 px-4 sm:px-6 pb-4 sm:pb-6 pt-0">
+        <div className="flex flex-wrap gap-1.5">
+          {project.technologies?.slice(0, 4).map((tag) => (
+            <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+          ))}
+          {project.technologies && project.technologies.length > 4 && (
+            <Badge variant="outline" className="text-xs">+{project.technologies.length - 4}</Badge>
+          )}
+        </div>
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          {project.completion_date && (
+            <div className="flex items-center gap-1">
+              <Calendar className="w-3 h-3" />
+              <span>{new Date(project.completion_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+            </div>
+          )}
+          {project.team_size && (
+            <div className="flex items-center gap-1">
+              <Users className="w-3 h-3" />
+              <span>{project.team_size}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 export const WorkSection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -240,91 +324,7 @@ export const WorkSection = () => {
           <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredProjects.map((project) => (
               <StaggerItem key={project.id}>
-                <Card
-                  data-project-card
-                  data-project-id={project.id}
-                  className="group hover:border-primary/50 transition-all duration-300 bg-card/60 backdrop-blur-sm overflow-hidden h-full cursor-pointer border-border/50 rounded-2xl"
-                  onClick={() => handleProjectClick(project)}
-                >
-                  {project.screenshot_url && (
-                    <div className="relative h-40 sm:h-48 overflow-hidden">
-                      <img
-                        src={project.screenshot_url}
-                        alt={project.title}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent opacity-60" />
-                    </div>
-                  )}
-                  <CardHeader className="p-4 sm:p-6">
-                    <div className="flex items-start justify-between mb-2 gap-2">
-                      <div className="flex gap-2 flex-wrap">
-                        {project.featured && (
-                          <Badge variant="secondary" className="text-xs">
-                            Featured
-                          </Badge>
-                        )}
-                        {project.category && (
-                          <Badge variant="outline" className="text-xs">
-                            {project.category}
-                          </Badge>
-                        )}
-                      </div>
-                      {project.url && (
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                        </a>
-                      )}
-                    </div>
-                    <CardTitle className="text-lg sm:text-xl group-hover:text-primary transition-colors">
-                      {project.title}
-                    </CardTitle>
-                    {project.description && (
-                      <CardDescription className="text-sm leading-relaxed line-clamp-2">
-                        {project.description}
-                      </CardDescription>
-                    )}
-                  </CardHeader>
-                  <CardContent className="space-y-3 px-4 sm:px-6 pb-4 sm:pb-6 pt-0">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies?.slice(0, 4).map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                      {project.technologies && project.technologies.length > 4 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{project.technologies.length - 4}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      {project.completion_date && (
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          <span>
-                            {new Date(project.completion_date).toLocaleDateString('en-US', {
-                              month: 'short',
-                              year: 'numeric'
-                            })}
-                          </span>
-                        </div>
-                      )}
-                      {project.team_size && (
-                        <div className="flex items-center gap-1">
-                          <Users className="w-3 h-3" />
-                          <span>{project.team_size}</span>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                <TiltProjectCard project={project} onClick={() => handleProjectClick(project)} />
               </StaggerItem>
             ))}
           </StaggerContainer>
