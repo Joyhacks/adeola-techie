@@ -205,4 +205,19 @@
     mask-composite: exclude;
     pointer-events: none;
   }
+
+  /* Marquee animation */
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .marquee-track {
+    animation: marquee-scroll 30s linear infinite;
+    width: fit-content;
+  }
+
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
 }
