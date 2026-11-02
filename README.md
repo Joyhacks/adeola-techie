@@ -1,73 +1,38 @@
-# Welcome to your Lovable project
+# adeola-techie
 
-## Project info
+My portfolio site, with its own small CMS so I can update projects and pages without touching code.
 
-**URL**: https://lovable.dev/projects/53f1d707-49b8-44ab-90cc-0151f20a66d6
+The public side is a single-page portfolio (services, process, work, tech stack, FAQ, contact) with Framer Motion transitions and a Three.js scene on the About page. Behind `/admin` there's an editor for everything on it.
 
-## How can I edit this code?
+## Admin
 
-There are several ways of editing your application.
+- Projects: create and edit case studies, set their display order, with image uploads to Supabase Storage.
+- Page builder: drag-and-drop blocks (hero, text, gallery, pricing table, stats, testimonials, video embed, contact form and more) built on dnd-kit, with a property editor per block.
+- Portfolios: more than one portfolio can be published, each at `/p/<slug>`, so I can send a client a version that only shows relevant work.
+- Content and profile: section copy and social links are stored in the database instead of hardcoded.
+- Analytics: project views and clicks are written to a `project_analytics` table and summarised in the dashboard.
 
-**Use Lovable**
+Admin access is role-based. Roles live in a separate `user_roles` table and are checked by a `has_role()` function in the row-level security policies, so the browser can't grant itself admin.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/53f1d707-49b8-44ab-90cc-0151f20a66d6) and start prompting.
+## Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+React 18, TypeScript, Vite, Tailwind and shadcn/ui on the front end. Supabase for Postgres, auth and storage.
 
-**Use your preferred IDE**
+## Running it
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm install
+npm run dev        # http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+The app needs `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_SUPABASE_PROJECT_ID`. These are public, browser-safe values. Schema changes are in `supabase/migrations/`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Tests
 
-**Use GitHub Codespaces**
+```bash
+npm test             # Vitest: theme provider, persistence and system-theme detection
+npx playwright install
+npm run test:e2e     # Playwright: navigation, project gallery, analytics tracking
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/53f1d707-49b8-44ab-90cc-0151f20a66d6) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Playwright starts the dev server itself.
